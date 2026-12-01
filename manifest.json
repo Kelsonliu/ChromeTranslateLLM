@@ -1,0 +1,55 @@
+{
+  "manifest_version": 3,
+  "name": "Ollama 沉浸式翻译",
+  "description": "基于本地 Ollama 大模型的渐进式网页翻译插件：滚动到哪里，翻译到哪里。",
+  "version": "1.2.0",
+
+  "permissions": ["storage", "activeTab", "scripting"],
+
+  "host_permissions": ["http://localhost:11434/*", "http://127.0.0.1:11434/*"],
+
+  "optional_host_permissions": ["http://*/*", "https://*/*"],
+
+  "background": {
+    "service_worker": "background.js"
+  },
+
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": [
+        "content/placeholder.js",
+        "content/readability.js",
+        "content/cache.js",
+        "content/inject.js",
+        "content/queue.js",
+        "content/observer.js",
+        "content/main.js"
+      ],
+      "css": ["content/styles.css"],
+      "run_at": "document_idle"
+    }
+  ],
+
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_title": "Ollama 翻译"
+  },
+
+  "options_page": "options/options.html",
+
+  "commands": {
+    "toggle-translation": {
+      "suggested_key": {
+        "default": "Alt+T"
+      },
+      "description": "开启/关闭当前页面翻译"
+    }
+  },
+
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}

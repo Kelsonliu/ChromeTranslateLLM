@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>Ollama 翻译 · 设置</title>
+  <link rel="stylesheet" href="options.css" />
+</head>
+<body>
+  <div class="container">
+    <h1>🦙 Ollama 翻译设置</h1>
+
+    <section>
+      <h2>Ollama 服务</h2>
+
+      <div class="field">
+        <label for="ollamaUrl">服务地址</label>
+        <div class="inline">
+          <input type="text" id="ollamaUrl" placeholder="http://localhost:11434" />
+          <button id="testConn" class="secondary">测试连接</button>
+        </div>
+        <p class="hint" id="connHint">保存非 localhost 地址时会请求相应站点的访问权限。</p>
+      </div>
+
+      <div class="field">
+        <label for="model">模型</label>
+        <div class="inline">
+          <select id="model">
+            <option value="">— 请先连接 Ollama —</option>
+          </select>
+          <button id="refreshModels" class="secondary">刷新列表</button>
+        </div>
+        <p class="hint">推荐 qwen2.5:7b、gemma2:9b 等中英翻译友好的模型。</p>
+      </div>
+
+      <div class="field">
+        <label for="testText">翻译测试</label>
+        <div class="inline">
+          <input type="text" id="testText" value="The quick brown fox jumps over the lazy dog." />
+          <button id="testTranslate" class="secondary">测试翻译</button>
+        </div>
+        <p class="hint">用当前表单里的配置（无需先保存）真实调用一次 /api/chat，验证模型可用；失败时输出诊断日志。</p>
+        <pre id="testLog" class="test-log hidden"></pre>
+      </div>
+    </section>
+
+    <section>
+      <h2>翻译选项</h2>
+
+      <div class="field">
+        <label for="targetLang">目标语言</label>
+        <select id="targetLang">
+          <option value="简体中文">简体中文</option>
+          <option value="繁體中文">繁體中文</option>
+          <option value="English">English</option>
+          <option value="日本語">日本語</option>
+          <option value="한국어">한국어</option>
+          <option value="Français">Français</option>
+          <option value="Deutsch">Deutsch</option>
+          <option value="Español">Español</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="temperature">温度 <span id="tempVal">0.1</span></label>
+        <input type="range" id="temperature" min="0" max="1" step="0.1" value="0.1" />
+        <p class="hint">翻译任务建议低随机性（0.1 ~ 0.4）。</p>
+      </div>
+
+      <div class="field">
+        <label>
+          <input type="checkbox" id="enableThinking" />
+          允许模型思考（think 模式）
+        </label>
+        <p class="hint">
+          默认关闭。qwen3、deepseek-r1 等推理模型开启后会先输出一大段推理再给译文，
+          每段耗时翻数倍，翻译任务通常无需如此。关闭后若模型仍输出
+          <code>&lt;think&gt;</code> 内容，插件会自动过滤。
+        </p>
+      </div>
+
+      <div class="field">
+        <label>译文样式</label>
+        <div class="radio-group">
+          <label><input type="radio" name="style" value="muted" /> 浅色文字</label>
+          <label><input type="radio" name="style" value="border" /> 左侧竖线</label>
+          <label><input type="radio" name="style" value="underline" /> 淡色下划线</label>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>翻译提示词（Prompt）</h2>
+
+      <div class="field">
+        <label for="systemPrompt">System Prompt</label>
+        <textarea id="systemPrompt" rows="14" spellcheck="false"></textarea>
+        <p class="hint">
+          发送给模型的系统提示词。<code>{{targetLang}}</code> 会被自动替换为上面选择的目标语言。<br />
+          可在此加入你自己的要求，例如固定术语表（<code>Transformer 一律译为「变换器」</code>）、
+          地区用语（<code>使用台湾繁体用语习惯</code>）、文体（<code>保持学术论文语气</code>）等。
+        </p>
+        <p class="hint" id="promptWarn"></p>
+        <div class="inline" style="margin-top:8px">
+          <button id="resetPrompt" class="secondary">恢复默认提示词</button>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>快捷键</h2>
+      <div class="field">
+        <label>开关翻译快捷键：<b id="currentShortcut">Alt+T</b></label>
+        <p class="hint">
+          Chrome 出于安全限制，不允许扩展在自己的页面里修改快捷键，
+          需要在浏览器的快捷键管理页中设置。
+        </p>
+        <button id="openShortcuts" class="secondary">打开 Chrome 快捷键设置页</button>
+        <p class="hint">或手动在地址栏输入 <code>chrome://extensions/shortcuts</code>，找到「Ollama 沉浸式翻译」修改。</p>
+      </div>
+    </section>
+
+    <section>
+      <h2>站点过滤</h2>
+
+      <div class="field">
+        <label>
+          <input type="checkbox" id="useWhitelist" />
+          启用白名单模式（仅白名单站点可翻译）
+        </label>
+      </div>
+
+      <div class="field">
+        <label for="whitelist">白名单（每行一个域名，如 example.com）</label>
+        <textarea id="whitelist" rows="4" placeholder="example.com&#10;news.ycombinator.com"></textarea>
+      </div>
+
+      <div class="field">
+        <label for="blacklist">黑名单（白名单模式关闭时生效）</label>
+        <textarea id="blacklist" rows="4" placeholder="mail.google.com&#10;github.com"></textarea>
+      </div>
+    </section>
+
+    <section>
+      <h2>译文缓存</h2>
+      <div class="field">
+        <p class="hint" id="cacheInfo">读取中…</p>
+        <p class="hint">缓存按「页面地址 + 原文 + 模型 / 目标语言 / 提示词」区分，修改这些设置后会自动使用新译文。</p>
+        <div class="inline" style="margin-top:8px">
+          <button id="clearCache" class="secondary">清除全部译文缓存</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="actions">
+      <button id="save" class="primary">保存设置</button>
+      <span id="saveHint" class="save-hint"></span>
+    </div>
+  </div>
+
+  <script src="options.js"></script>
+</body>
+</html>

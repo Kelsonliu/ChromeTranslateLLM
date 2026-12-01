@@ -1,0 +1,74 @@
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  width: 260px;
+  font: 13px/1.5 -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  color: #1f2328;
+  background: #fff;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 14px;
+  border-bottom: 1px solid #eee;
+}
+.logo { font-size: 18px; }
+.title { font-weight: 600; font-size: 14px; }
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+}
+.toggle-row { border-bottom: 1px solid #f2f2f2; font-weight: 500; }
+
+.info-row .label { color: #666; }
+.info-row .value {
+  max-width: 150px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #1f2328;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 开关 */
+.switch { position: relative; width: 38px; height: 22px; display: inline-block; }
+.switch input { opacity: 0; width: 0; height: 0; }
+.slider {
+  position: absolute; inset: 0; cursor: pointer;
+  background: #ccc; border-radius: 22px; transition: 0.2s;
+}
+.slider::before {
+  content: ''; position: absolute; width: 18px; height: 18px;
+  left: 2px; top: 2px; background: #fff; border-radius: 50%; transition: 0.2s;
+}
+input:checked + .slider { background: #4a7dbd; }
+input:checked + .slider::before { transform: translateX(16px); }
+
+/* 状态提示 */
+.status {
+  margin: 8px 14px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.status.error { background: #fdecea; color: #b3261e; }
+.status.ok { background: #e8f4e8; color: #1e6f2f; }
+.status.info { background: #eef3fa; color: #2f5d94; }
+.hidden { display: none; }
+
+.footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 14px;
+  border-top: 1px solid #eee;
+}
+.footer a { color: #4a7dbd; text-decoration: none; }
+.footer a:hover { text-decoration: underline; }
+.hint { color: #999; font-size: 11px; }

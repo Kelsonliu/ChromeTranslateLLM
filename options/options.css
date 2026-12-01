@@ -1,0 +1,103 @@
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font: 14px/1.6 -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  color: #1f2328;
+  background: #f6f7f9;
+}
+
+.container {
+  max-width: 620px;
+  margin: 0 auto;
+  padding: 32px 20px 60px;
+}
+
+h1 { font-size: 20px; margin-bottom: 24px; }
+
+section {
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 18px 20px;
+  margin-bottom: 18px;
+}
+
+h2 {
+  font-size: 15px;
+  margin-bottom: 14px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.field { margin-bottom: 16px; }
+.field:last-child { margin-bottom: 0; }
+
+.field > label {
+  display: block;
+  font-weight: 500;
+  margin-bottom: 6px;
+}
+
+.inline { display: flex; gap: 8px; }
+.inline input, .inline select { flex: 1; }
+
+input[type="text"], select, textarea {
+  width: 100%;
+  padding: 7px 10px;
+  border: 1px solid #d0d5dc;
+  border-radius: 6px;
+  font: inherit;
+  background: #fff;
+}
+input[type="text"]:focus, select:focus, textarea:focus {
+  outline: none;
+  border-color: #4a7dbd;
+  box-shadow: 0 0 0 2px rgba(74, 125, 189, 0.15);
+}
+
+input[type="range"] { width: 100%; }
+
+textarea { resize: vertical; font-family: ui-monospace, monospace; font-size: 13px; }
+/* 提示词较长，保留手写换行的同时自动折行，避免长行被横向截断 */
+#systemPrompt { line-height: 1.55; white-space: pre-wrap; overflow-wrap: break-word; }
+
+.radio-group { display: flex; gap: 18px; }
+.radio-group label { font-weight: normal; display: flex; align-items: center; gap: 5px; }
+
+.hint { font-size: 12px; color: #888; margin-top: 5px; }
+.hint.ok { color: #1e6f2f; }
+.hint.error { color: #b3261e; }
+
+button {
+  padding: 7px 16px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  font: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+}
+button.primary { background: #4a7dbd; color: #fff; }
+button.primary:hover { background: #3d6ba6; }
+button.secondary { background: #fff; border-color: #d0d5dc; color: #1f2328; }
+button.secondary:hover { background: #f2f4f7; }
+
+/* 翻译测试日志框 */
+.test-log {
+  margin-top: 8px;
+  padding: 10px 12px;
+  background: #1e2227;
+  color: #d4d8de;
+  border-radius: 6px;
+  font: 12px/1.7 ui-monospace, "SF Mono", Menlo, monospace;
+  white-space: pre-wrap;
+  word-break: break-all;
+  max-height: 300px;
+  overflow-y: auto;
+}
+.test-log .ok { color: #7ec97e; }
+.test-log .err { color: #f28b82; }
+.test-log .dim { color: #8b929c; }
+.hidden { display: none; }
+
+.actions { display: flex; align-items: center; gap: 12px; }
+.save-hint { font-size: 13px; color: #1e6f2f; }

@@ -1,0 +1,76 @@
+/*
+ * styles.css — 译文块样式
+ *
+ * 原则：
+ *  - 高特异性前缀 .ollama-trans-*，避免与页面样式冲突。
+ *  - 译文继承原文的 font-size / line-height / font-family（不显式指定），
+ *    只做细微视觉区分。
+ *  - 每条声明尽量带 !important，防止被页面通配样式覆盖（loading/失败标记
+ *    走 Shadow DOM，不在此列）。
+ */
+
+/*
+ * 译文容器在 afterend 模式下是原文元素的浅克隆，会带着原文的 class，
+ * 从而继承页面自身的定位规则（margin:0 auto 居中、max-width、text-align、
+ * flex 居中…）。所以这里**只能控制上下间距**：
+ * 一旦写死 margin/padding 的左右值或 display，就会把那套定位覆盖掉，
+ * 表现为"原文居中、译文贴到最左边"。
+ */
+.ollama-trans-block {
+  margin-top: 0.35em !important;
+  margin-bottom: 0.8em !important;
+  cursor: pointer;
+  /* font-size/line-height/font-family/对齐/宽度 —— 一律不设置，交给原文样式 */
+}
+
+/* 克隆体会连带原文的装饰性伪元素（引号、图标、序号），去掉以免重复出现 */
+.ollama-trans-block:not(.ollama-trans-collapsed)::before,
+.ollama-trans-block::after {
+  content: none !important;
+}
+
+/* 样式一：浅色文字（默认） */
+.ollama-trans-style-muted {
+  opacity: 0.75 !important;
+}
+
+/* 样式二：左侧竖线
+   用 inset box-shadow 而不是 border-left + padding-left：
+   后者会覆盖克隆体从原文继承来的内边距，导致译文与原文缩进不齐。
+   内阴影绘制在边框盒内部，对布局零影响。 */
+.ollama-trans-style-border {
+  box-shadow: inset 3px 0 0 0 rgba(74, 125, 189, 0.55) !important;
+}
+/* 内部注入模式的容器是新建 div，本身无内边距，可安全留出竖线空间 */
+.ollama-trans-inner.ollama-trans-style-border {
+  padding-inline-start: 0.6em !important;
+}
+
+/* 样式三：淡色下划线 */
+.ollama-trans-style-underline {
+  text-decoration: underline !important;
+  text-decoration-color: rgba(74, 125, 189, 0.4) !important;
+  text-decoration-thickness: 1px !important;
+  text-underline-offset: 3px !important;
+}
+
+/* 表格/列表内部注入时压缩间距 */
+td > .ollama-trans-block,
+th > .ollama-trans-block,
+li > .ollama-trans-block,
+dt > .ollama-trans-block,
+dd > .ollama-trans-block {
+  margin-top: 0.25em !important;
+  margin-bottom: 0 !important;
+}
+
+/* 点击折叠：隐藏内容，仅留省略标记（再点一次展开） */
+.ollama-trans-collapsed > .ollama-trans-content {
+  display: none !important;
+}
+.ollama-trans-collapsed::before {
+  content: '⋯ 译文已隐藏';
+  display: block;
+  font-size: 0.8em;
+  opacity: 0.5;
+}
