@@ -1,5 +1,11 @@
 # 变更日志（CHANGELOG）
 
+## [未发布] — 2026-12-10 改名
+
+- 中文名统一为「Ollama 沉浸式翻译」，英文名定为「Ollama Web Translator」（短名 Ollama 翻译 / Ollama Translator）。
+- 新增 `_locales/en`、`_locales/zh_CN`，`manifest.json` 的 name / short_name / description / 工具栏标题 / 快捷键说明改为 `__MSG_*__`，`default_locale` 为 `en`：中文 Chrome 显示中文名，其他语言显示英文名。描述均 ≤132 字符，满足 Chrome 应用商店限制。
+- 弹窗、设置页标题改为新名称；README 中英文版更新标题与一句话介绍。
+
 ## [1.2.0] — 2026-12-01 翻译速度与质量
 
 | 项目 | 说明 |
