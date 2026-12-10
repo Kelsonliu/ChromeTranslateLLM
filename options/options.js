@@ -102,7 +102,7 @@
     const el = $('promptWarn');
     const missing = [];
     if (!/\{1\}|\{\/1\}|占位符|placeholder/i.test(v)) missing.push(t('optPromptMissPlaceholder'));
-    if (!/只输出|仅输出|不要[^\n]*解释|only (output|return)|no explanation/i.test(v)) missing.push(t('optPromptMissOnly'));
+    if (!/只输出|仅输出|不要[^\n]*解释|(output|return) only|only (output|return)|no explanation/i.test(v)) missing.push(t('optPromptMissOnly'));
     if (!v.includes('{{targetLang}}')) missing.push(t('optPromptMissVar'));
     if (missing.length) {
       el.className = 'hint error';

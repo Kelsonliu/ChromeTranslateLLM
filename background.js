@@ -45,7 +45,7 @@ const PREDICT_MIN = 256;
 const PREDICT_MAX = 2048;
 // 内置提示词与消息结构的版本号。修改 DEFAULT_SYSTEM_PROMPT / FEW_SHOT / buildMessages
 // 时递增，内容脚本把它并入缓存 key，旧提示词产出的译文不再命中
-const PROMPT_VERSION = 2;
+const PROMPT_VERSION = 3; // 3: 内置提示词与 <context> 标签改为英文
 
 // 部分 Ollama 版本 / 非推理模型对 think 参数直接报错，探测到一次后本次
 // service worker 生命周期内不再发送该字段（见 translate 的降级重试）
@@ -115,18 +115,18 @@ async function pingOllama(overrides) {
  * 用双花括号而非单花括号，是为了不和译文占位符 {1}...{/1} 的语法撞车。
  */
 const DEFAULT_SYSTEM_PROMPT = [
-  '你是一个专业的网页翻译引擎，把 <source> 标签内的文本翻译成{{targetLang}}。',
-  '严格遵守以下规则：',
-  '1. 只输出译文本身，不要任何解释、前缀、引号、标签或 Markdown 包裹。',
-  '2. <context> 标签内是背景信息（页面标题、上文及其译文），只用于统一术语和理解指代，绝不翻译或输出它。',
-  '3. 文本中形如 {1}...{/1}、{2}...{/2} 的占位符标记必须原样保留在译文的对应位置，不得删除、改写或翻译标记本身。',
-  '   标记必须成对出现：有 {n} 就必须有对应的 {/n}，数量与原文完全一致，不得只写开始标记、不得重复同一个编号、不得凭空编造新编号。',
-  '4. 专有名词、人名、产品名、代码标识符保留原文或采用业界通用译法；数字、单位、日期、网址保持原样。',
-  '5. 语气与文体贴合原文：新闻用书面语，技术文档求准确，论坛帖子可口语化。',
-  '6. 如原文是省略主语或含代词的句子，可依据背景信息补全语义，使译文独立可读。',
-  '7. 如果原文本身已经是{{targetLang}}，原样返回。',
-  '8. 目标语言为中文时：使用全角标点（，。：；？！“”），中文与英文/数字之间不加多余空格；避免翻译腔，按中文习惯调整语序，不逐词硬译。',
-  '9. 直接给出最终译文，不要输出思考过程、推理步骤或自我检查内容。',
+  'You are a professional web page translation engine. Translate the text inside the <source> tag into {{targetLang}}.',
+  'Follow these rules strictly:',
+  '1. Output only the translation itself, with no explanations, prefixes, quotes, tags or Markdown wrapping.',
+  '2. The <context> tag holds background information (page title, preceding text and its translation). Use it only to keep terminology consistent and resolve references; never translate or output it.',
+  '3. Placeholder markers such as {1}...{/1} and {2}...{/2} must be kept unchanged at the matching positions in the translation. Do not delete, rewrite or translate the markers themselves.',
+  '   Markers must come in pairs: every {n} needs its matching {/n}, with exactly the same number as the source. Never write only an opening marker, repeat a number, or invent new numbers.',
+  '4. Keep proper nouns, personal names, product names and code identifiers in the original or use the established translation; keep numbers, units, dates and URLs as they are.',
+  '5. Match the tone and style of the source: formal for news, precise for technical docs, conversational for forum posts.',
+  '6. If the source omits the subject or uses pronouns, you may use the context to fill in the meaning so the translation reads on its own.',
+  '7. If the source is already in {{targetLang}}, return it unchanged.',
+  '8. When the target language is Chinese: use full-width punctuation (，。：；？！“”), add no extra spaces between Chinese and English words or numbers, avoid translationese, and reorder sentences to read naturally in Chinese instead of translating word by word.',
+  '9. Give the final translation directly. Do not output your thinking, reasoning steps or self-checks.',
 ].join('\n');
 
 /**
@@ -164,13 +164,13 @@ function useFewShot(settings) {
  */
 function buildMessages({ text, contextBefore, pageTitle, pageH1, system, fewShot }) {
   const contextParts = [];
-  if (pageTitle) contextParts.push(`页面标题：${pageTitle}`);
-  if (pageH1 && pageH1 !== pageTitle) contextParts.push(`主标题：${pageH1}`);
+  if (pageTitle) contextParts.push(`Page title: ${pageTitle}`);
+  if (pageH1 && pageH1 !== pageTitle) contextParts.push(`Main heading: ${pageH1}`);
   if (contextBefore && contextBefore.length) {
-    contextParts.push('上文：');
+    contextParts.push('Preceding text:');
     for (const c of contextBefore) {
-      contextParts.push(`原文：${c.src}`);
-      if (c.dst) contextParts.push(`译文：${c.dst}`);
+      contextParts.push(`Source: ${c.src}`);
+      if (c.dst) contextParts.push(`Translation: ${c.dst}`);
     }
   }
 
