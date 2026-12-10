@@ -47,7 +47,13 @@ echo 'export OLLAMA_ORIGINS="chrome-extension://*"' >> ~/.zshrc
 
 ### 2. Install a model
 
-Pick a model that handles Chinese/English translation well, based on your machine's memory (check model names on ollama.com):
+**On Mac, `gemma4:e4b-mlx` is the first recommendation** for Chinese/English translation (the MLX build runs faster on Apple silicon):
+
+```bash
+ollama pull gemma4:e4b-mlx
+```
+
+Other models that handle Chinese/English translation well, based on your machine's memory (check model names on ollama.com):
 
 ```bash
 ollama pull qwen3:30b-a3b-instruct-2507   # 24GB+: MoE, only ~3B parameters active per token; fast, high quality, no thinking output
