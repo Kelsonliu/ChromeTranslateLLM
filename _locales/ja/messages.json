@@ -1,0 +1,523 @@
+{
+  "extName": {
+    "message": "Ollama Web Translator"
+  },
+  "extShortName": {
+    "message": "Ollama Translator"
+  },
+  "extDescription": {
+    "message": "ローカルの Ollama で動く大規模言語モデルでウェブページを翻訳。対訳表示、スクロールに合わせて翻訳、データは端末の外に出ません。"
+  },
+  "actionTitle": {
+    "message": "Ollama Web Translator"
+  },
+  "cmdToggle": {
+    "message": "現在のページの翻訳をオン/オフ"
+  },
+  "unknownError": {
+    "message": "不明なエラー"
+  },
+  "notSelected": {
+    "message": "未選択"
+  },
+  "labelModel": {
+    "message": "モデル"
+  },
+  "listSep": {
+    "message": "、"
+  },
+  "popupToggle": {
+    "message": "このページを翻訳"
+  },
+  "popupPending": {
+    "message": "翻訳待ち"
+  },
+  "popupTranslated": {
+    "message": "翻訳済み"
+  },
+  "popupParagraphs": {
+    "message": "$P1$ 段落",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "popupSettings": {
+    "message": "設定"
+  },
+  "popupShortcutHint": {
+    "message": "ショートカット Alt+T"
+  },
+  "popupNothingFound": {
+    "message": "このページにはまだ翻訳する内容がありません（すでに翻訳先の言語かもしれません）。スクロールや新しい内容の読み込みで自動的に再開します。"
+  },
+  "popupCannotConnectHtml": {
+    "message": "<b>Ollama に接続できません</b>（$P1$）<br>確認してください：<br>1. Ollama が起動しているか（<code>ollama serve</code>）<br>2. <code>OLLAMA_ORIGINS=\"chrome-extension://*\"</code> を設定して Ollama を再起動したか<br>3. 設定ページのサーバーアドレスが正しいか",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "popupNoModelHtml": {
+    "message": "モデルが選択されていません。先に<b>設定</b>でインストール済みのモデルを選んでください。"
+  },
+  "popupStoppedHtml": {
+    "message": "<b>翻訳は自動的に停止しました</b><br>$P1$<br>詳細はページのコンソール（F12）と拡張機能の Service Worker コンソールを参照してください。スイッチを再度オンにすると再試行します。",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "popupCannotEnableHtml": {
+    "message": "<b>翻訳をオンにできません</b><br>$P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optPageTitle": {
+    "message": "Ollama Web Translator · 設定"
+  },
+  "optSecService": {
+    "message": "Ollama サービス"
+  },
+  "optUrl": {
+    "message": "サーバーアドレス"
+  },
+  "optTestConn": {
+    "message": "接続テスト"
+  },
+  "optConnHint": {
+    "message": "localhost 以外のアドレスを保存すると、そのサイトへのアクセス許可を求めます。"
+  },
+  "optModelPlaceholder": {
+    "message": "— 先に Ollama に接続してください —"
+  },
+  "optRefreshModels": {
+    "message": "一覧を更新"
+  },
+  "optModelHint": {
+    "message": "qwen2.5:7b や gemma2:9b など翻訳に強いモデルがおすすめです。"
+  },
+  "optTestLabel": {
+    "message": "翻訳テスト"
+  },
+  "optTestBtn": {
+    "message": "翻訳をテスト"
+  },
+  "optTestHint": {
+    "message": "このフォームの設定で（保存不要）/api/chat を実際に 1 回呼び出してモデルが動くか確認します。失敗時は診断ログを表示します。"
+  },
+  "optSecTranslation": {
+    "message": "翻訳オプション"
+  },
+  "optTargetLang": {
+    "message": "翻訳先の言語"
+  },
+  "optTemperature": {
+    "message": "温度（temperature）"
+  },
+  "optTempHint": {
+    "message": "翻訳には低いランダム性（0.1〜0.4）がおすすめです。"
+  },
+  "optThinking": {
+    "message": "モデルの思考を許可（think モード）"
+  },
+  "optThinkingHintHtml": {
+    "message": "既定ではオフです。オンにすると qwen3 や deepseek-r1 などの推論モデルは訳文の前に長い推論を出力し、段落ごとの時間が数倍になります。翻訳では通常不要です。オフでもモデルが <code>&lt;think&gt;</code> を出力した場合は自動的に除去します。"
+  },
+  "optStyle": {
+    "message": "訳文のスタイル"
+  },
+  "optStyleMuted": {
+    "message": "淡い文字"
+  },
+  "optStyleBorder": {
+    "message": "左側の縦線"
+  },
+  "optStyleUnderline": {
+    "message": "薄い下線"
+  },
+  "optSecPrompt": {
+    "message": "翻訳プロンプト"
+  },
+  "optPromptHintHtml": {
+    "message": "モデルに送るシステムプロンプトです。<code>{{targetLang}}</code> は上で選んだ翻訳先の言語に置き換えられます。<br>用語集（<code>Transformer は常に「トランスフォーマー」と訳す</code>）、地域の言い回し、文体（<code>学術論文の語調を保つ</code>）など独自のルールを追加できます。"
+  },
+  "optResetPrompt": {
+    "message": "既定のプロンプトに戻す"
+  },
+  "optSecShortcut": {
+    "message": "ショートカット"
+  },
+  "optShortcutLabel": {
+    "message": "翻訳オン/オフのショートカット："
+  },
+  "optShortcutHint": {
+    "message": "セキュリティ上の理由で、Chrome は拡張機能のページからショートカットを変更できません。ブラウザのショートカット管理ページで設定してください。"
+  },
+  "optOpenShortcuts": {
+    "message": "Chrome のショートカット設定を開く"
+  },
+  "optShortcutManualHtml": {
+    "message": "またはアドレスバーに <code>chrome://extensions/shortcuts</code> と入力し、「Ollama Web Translator」を探してください。"
+  },
+  "optSecSites": {
+    "message": "サイトフィルター"
+  },
+  "optUseWhitelist": {
+    "message": "許可リストモード（許可リストのサイトのみ翻訳）"
+  },
+  "optWhitelist": {
+    "message": "許可リスト（1 行に 1 ドメイン、例：example.com）"
+  },
+  "optBlacklist": {
+    "message": "ブロックリスト（許可リストモードがオフのとき有効）"
+  },
+  "optSecCache": {
+    "message": "訳文キャッシュ"
+  },
+  "optLoading": {
+    "message": "読み込み中…"
+  },
+  "optCacheHint": {
+    "message": "キャッシュは「ページ URL + 原文 + モデル / 翻訳先の言語 / プロンプト」で区別されるため、これらを変えると自動的に新しい訳文を使います。"
+  },
+  "optClearCache": {
+    "message": "訳文キャッシュをすべて消去"
+  },
+  "optSave": {
+    "message": "設定を保存"
+  },
+  "optSaved": {
+    "message": "✓ 保存しました"
+  },
+  "optModelsConnFailed": {
+    "message": "— 接続に失敗しました。サーバーを確認してください —"
+  },
+  "optModelsNone": {
+    "message": "— モデルがインストールされていません —"
+  },
+  "optModelKeptOffline": {
+    "message": "$P1$（未接続、現在の選択を保持）",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optModelNotInstalled": {
+    "message": "$P1$（未インストール）",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optPromptMissPlaceholder": {
+    "message": "プレースホルダー {1}...{/1} を保持するルール（リンクや太字などの書式が崩れます）"
+  },
+  "optPromptMissOnly": {
+    "message": "「訳文のみを出力し説明しない」という制約（モデルが説明を付け加える可能性があります）"
+  },
+  "optPromptMissVar": {
+    "message": "{{targetLang}} 変数（上で選んだ翻訳先の言語が反映されなくなります）"
+  },
+  "optPromptWarn": {
+    "message": "⚠ プロンプトに次が欠けているようです：$P1$。保存は可能です。",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optErrBadUrl": {
+    "message": "サーバーアドレスの形式が正しくありません"
+  },
+  "optErrNoPermission": {
+    "message": "このアドレスへのアクセスが許可されていないため、リモートの Ollama を呼び出せません"
+  },
+  "optConnecting": {
+    "message": "接続中…"
+  },
+  "optConnOk": {
+    "message": "✓ 接続しました"
+  },
+  "optConnOkUnsaved": {
+    "message": "✓ 接続しました（アドレスは未保存）"
+  },
+  "optConnFail": {
+    "message": "✗ 接続に失敗しました：$P1$。ollama serve が動いていて OLLAMA_ORIGINS が設定済みか確認してください。",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "anaNoModel": {
+    "message": "原因：モデルが選択されていません。上のドロップダウンで選んでから再試行してください。"
+  },
+  "ana403": {
+    "message": "原因：Ollama が拡張機能のリクエストを拒否しました（403）。ほぼ必ず OLLAMA_ORIGINS が未設定です：\n  1. macOS アプリ版：ターミナルで launchctl setenv OLLAMA_ORIGINS \"chrome-extension://*\" を実行\n  2. Ollama を完全に終了して再起動（メニューバーのアイコン → Quit Ollama）\n  3. コマンドライン版：OLLAMA_ORIGINS=\"chrome-extension://*\" ollama serve"
+  },
+  "ana404": {
+    "message": "原因：エンドポイントまたはモデルが見つかりません（404）。\n  1. モデル名が ollama list の出力と完全に一致するか確認（「一覧を更新」で選び直す）\n  2. Ollama が古いと /api/chat がない場合があります。Ollama を更新してください"
+  },
+  "ana500": {
+    "message": "原因：Ollama の内部エラー（500）。メモリ不足でモデルの読み込みに失敗することが多いです。\n  より小さいモデル（qwen2.5:3b など）を試すか、Ollama のログを確認してください。"
+  },
+  "anaTimeout": {
+    "message": "原因：60 秒以内に応答がありません。\n  1. 初回はモデルをメモリに読み込むため、大きいモデルはタイムアウトすることがあります。先にターミナルで ollama run <モデル名> を実行して温めてください\n  2. マシンの性能が足りない場合は小さいモデル（qwen2.5:3b）に変更"
+  },
+  "anaNetwork": {
+    "message": "原因：接続できません（$P1$）。\n  1. Ollama が起動していない：ターミナルで ollama serve を実行するか Ollama.app を開く\n  2. サーバーアドレスの誤り：既定は http://localhost:11434\n  3. curl http://localhost:11434/api/tags で応答があるか確認",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "anaEmpty": {
+    "message": "原因：モデルが空の内容を返しました。翻訳に向かないモデルかもしれません。qwen2.5:7b などを試してください。"
+  },
+  "anaUnknown": {
+    "message": "原因：不明なエラー（$P1$）。上のログと Service Worker コンソールの出力を合わせて調べてください。",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optTesting": {
+    "message": "テスト中…"
+  },
+  "logUrl": {
+    "message": "サーバーアドレス: $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "logModelLang": {
+    "message": "モデル: $P1$   翻訳先: $P2$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "logNotSelected": {
+    "message": "（未選択）"
+  },
+  "logAborted": {
+    "message": "✗ テストを中止しました"
+  },
+  "logThinkPrompt": {
+    "message": "思考モード: $P1$   プロンプト: $P2$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "wordOn": {
+    "message": "オン"
+  },
+  "wordOff": {
+    "message": "オフ"
+  },
+  "promptBuiltin": {
+    "message": "既定"
+  },
+  "promptCustom": {
+    "message": "カスタム"
+  },
+  "logStep1": {
+    "message": "① サーバーの疎通確認 (/api/tags) …"
+  },
+  "logUnreachable": {
+    "message": "✗ サーバーに到達できません: $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "logReachable": {
+    "message": "✓ サーバーに到達できました"
+  },
+  "logStep2": {
+    "message": "② /api/chat で翻訳: \"$P1$\"",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "logFirstSlow": {
+    "message": "（初回はモデルの読み込みで時間がかかることがあります。お待ちください）"
+  },
+  "logOk": {
+    "message": "✓ 翻訳成功（$P1$ 秒）",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "logResult": {
+    "message": "訳文: $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "logReady": {
+    "message": "設定は正常です。ウェブページを翻訳できます。"
+  },
+  "logInternalErr": {
+    "message": "拡張機能の内部通信に失敗しました"
+  },
+  "logFail": {
+    "message": "✗ 翻訳失敗（$P1$ 秒）  エラーコード: $P2$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "logDetail": {
+    "message": "詳細: $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "cacheInfo": {
+    "message": "キャッシュ済みの訳文 $P1$ 件（上限 3000 件、超えると古いものから自動削除）。",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "cacheInfoBytes": {
+    "message": "キャッシュ済みの訳文 $P1$ 件、拡張機能のストレージ使用量 約 $P2$ MB（上限 3000 件、超えると古いものから自動削除）。",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "cacheReadFail": {
+    "message": "キャッシュ情報を読み込めませんでした：$P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "cacheConfirm": {
+    "message": "訳文キャッシュをすべて消去しますか？翻訳済みのページも次回はモデルで再翻訳します。"
+  },
+  "cacheCleared": {
+    "message": "✓ $P1$ 件のキャッシュを消去しました",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "shortcutNotSet": {
+    "message": "未設定"
+  },
+  "injFailBtn": {
+    "message": "失敗・再試行"
+  },
+  "injFailTitle": {
+    "message": "翻訳に失敗しました"
+  },
+  "qStopped": {
+    "message": "$P1$ 回連続で失敗したため自動停止しました（最後のエラー：$P2$）",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "qStoppedRetry": {
+    "message": "$P1$。クリックで翻訳を再開",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "qRetried": {
+    "message": "$P1$（自動で $P2$ 回再試行済み）",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "bgNoModel": {
+    "message": "モデルが選択されていません。拡張機能の設定で選んでください。"
+  },
+  "bgOllamaStatus": {
+    "message": "Ollama が $P1$ を返しました",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "bgEmptyThink": {
+    "message": "モデルは推論のみを出力し、訳文を返しませんでした"
+  },
+  "bgEmpty": {
+    "message": "モデルの応答が空でした"
+  },
+  "bgCancelled": {
+    "message": "キャンセルしました"
+  },
+  "bgTimeout": {
+    "message": "翻訳がタイムアウトしました（$P1$ 秒）",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "bgCannotRun": {
+    "message": "このページでは翻訳できません（ブラウザの内部ページや保護されたページは非対応）。通常のページは再読み込みしてから再試行してください。"
+  },
+  "bgNoResponse": {
+    "message": "ページのスクリプトが応答しません。ページを再読み込みしてから再試行してください。"
+  }
+}

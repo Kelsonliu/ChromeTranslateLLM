@@ -218,10 +218,11 @@
         }
         button:hover { background: rgba(179,38,30,.15); }
       </style>
-      <button>译失败·重试</button>`;
+      <button></button>`;
     const btn = shadow.querySelector('button');
+    btn.textContent = chrome.i18n.getMessage('injFailBtn');
     // 错误信息可能含 Ollama 返回的原始响应体，用 setAttribute 写入，避免被当作 HTML 解析
-    btn.setAttribute('title', message || '翻译失败');
+    btn.setAttribute('title', message || chrome.i18n.getMessage('injFailTitle'));
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
       host.remove();

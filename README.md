@@ -20,6 +20,7 @@ A progressive web page translator powered by a local Ollama LLM. It translates w
 - **Dynamic content**: `MutationObserver` only scans newly added nodes incrementally, so infinite-scroll feeds stay smooth
 - **Settings apply instantly**: after you save, pages with translation turned on switch style, model and target language right away, without reopening
 - **Robust failure handling**: failed paragraphs retry with exponential backoff; repeated failures stop translation automatically (existing translations are kept and the badge shows a red `!`); turning translation off aborts in-flight requests immediately
+- **Multilingual interface**: the extension name, popup, settings page and messages follow your browser language (English, 简体中文, 繁體中文, 日本語, 한국어, Español, Français, Deutsch) and fall back to English; on first use the target language also defaults to your browser language
 - **Keyboard shortcut**: `Alt+T` toggles translation (change it at `chrome://extensions/shortcuts`)
 - **Click a translation**: collapse or expand that paragraph's translation; click a failed paragraph to retry
 
@@ -123,7 +124,8 @@ Dedicated translation models (such as Hunyuan-MT-7B) give high quality but use t
 │   └── styles.css         # High-specificity .ollama-trans-* styles
 ├── popup/                 # Toolbar popup: toggle, model, queue count, health check
 ├── options/               # Options page: address/model/language/temperature/style/block and allow lists
-├── _locales/              # localized extension name/description (en, zh_CN)
+├── _locales/              # UI text in 8 languages (en default, zh_CN, zh_TW, ja, ko, es, fr, de)
+├── shared/i18n.js         # i18n helper: data-i18n attributes, default target language
 └── icons/
 ```
 

@@ -1,7 +1,6 @@
 {
   "extName": {
-    "message": "Ollama Web Translator",
-    "description": "Extension name shown in Chrome and the Chrome Web Store"
+    "message": "Ollama Web Translator"
   },
   "extShortName": {
     "message": "Ollama Translator"
@@ -14,5 +13,511 @@
   },
   "cmdToggle": {
     "message": "Toggle translation on the current page"
+  },
+  "unknownError": {
+    "message": "Unknown error"
+  },
+  "notSelected": {
+    "message": "Not selected"
+  },
+  "labelModel": {
+    "message": "Model"
+  },
+  "listSep": {
+    "message": "; "
+  },
+  "popupToggle": {
+    "message": "Translate this page"
+  },
+  "popupPending": {
+    "message": "Pending"
+  },
+  "popupTranslated": {
+    "message": "Translated"
+  },
+  "popupParagraphs": {
+    "message": "$P1$ paragraphs",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "popupSettings": {
+    "message": "Settings"
+  },
+  "popupShortcutHint": {
+    "message": "Shortcut: Alt+T"
+  },
+  "popupNothingFound": {
+    "message": "Nothing to translate on this page yet (it may already be in the target language). It continues automatically when you scroll or new content loads."
+  },
+  "popupCannotConnectHtml": {
+    "message": "<b>Cannot connect to Ollama</b> ($P1$)<br>Please check:<br>1. Is Ollama running (<code>ollama serve</code>)?<br>2. Is <code>OLLAMA_ORIGINS=\"chrome-extension://*\"</code> set, and Ollama restarted?<br>3. Is the server address in Settings correct?",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "popupNoModelHtml": {
+    "message": "No model selected. Open <b>Settings</b> and choose an installed model first."
+  },
+  "popupStoppedHtml": {
+    "message": "<b>Translation stopped automatically</b><br>$P1$<br>See the page console (F12) and the extension's service worker console for details. Turn the switch back on to retry.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "popupCannotEnableHtml": {
+    "message": "<b>Cannot turn on translation</b><br>$P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optPageTitle": {
+    "message": "Ollama Web Translator · Settings"
+  },
+  "optSecService": {
+    "message": "Ollama service"
+  },
+  "optUrl": {
+    "message": "Server address"
+  },
+  "optTestConn": {
+    "message": "Test connection"
+  },
+  "optConnHint": {
+    "message": "Saving an address other than localhost asks for permission to access that site."
+  },
+  "optModelPlaceholder": {
+    "message": "— Connect to Ollama first —"
+  },
+  "optRefreshModels": {
+    "message": "Refresh list"
+  },
+  "optModelHint": {
+    "message": "Models that translate well, such as qwen2.5:7b or gemma2:9b, are recommended."
+  },
+  "optTestLabel": {
+    "message": "Translation test"
+  },
+  "optTestBtn": {
+    "message": "Test translation"
+  },
+  "optTestHint": {
+    "message": "Calls /api/chat once with the settings in this form (no need to save first) to check the model works, and prints a diagnostic log if it fails."
+  },
+  "optSecTranslation": {
+    "message": "Translation"
+  },
+  "optTargetLang": {
+    "message": "Target language"
+  },
+  "optTemperature": {
+    "message": "Temperature"
+  },
+  "optTempHint": {
+    "message": "Low randomness is recommended for translation (0.1 – 0.4)."
+  },
+  "optThinking": {
+    "message": "Let the model think (think mode)"
+  },
+  "optThinkingHintHtml": {
+    "message": "Off by default. With it on, reasoning models such as qwen3 and deepseek-r1 write a long chain of reasoning before the translation, making each paragraph several times slower, which translation rarely needs. When it is off and a model still outputs <code>&lt;think&gt;</code> content, the extension filters it out."
+  },
+  "optStyle": {
+    "message": "Translation style"
+  },
+  "optStyleMuted": {
+    "message": "Light text"
+  },
+  "optStyleBorder": {
+    "message": "Left border"
+  },
+  "optStyleUnderline": {
+    "message": "Subtle underline"
+  },
+  "optSecPrompt": {
+    "message": "Translation prompt"
+  },
+  "optPromptHintHtml": {
+    "message": "The system prompt sent to the model. <code>{{targetLang}}</code> is replaced with the target language selected above.<br>Add your own rules here, such as a fixed glossary (<code>Always translate Transformer as “变换器”</code>), regional wording (<code>Use Taiwan Traditional Chinese usage</code>) or tone (<code>Keep an academic tone</code>)."
+  },
+  "optResetPrompt": {
+    "message": "Restore default prompt"
+  },
+  "optSecShortcut": {
+    "message": "Keyboard shortcut"
+  },
+  "optShortcutLabel": {
+    "message": "Toggle translation shortcut:"
+  },
+  "optShortcutHint": {
+    "message": "For security, Chrome doesn't let extensions change shortcuts on their own pages. Set it on the browser's shortcuts page."
+  },
+  "optOpenShortcuts": {
+    "message": "Open Chrome shortcuts page"
+  },
+  "optShortcutManualHtml": {
+    "message": "Or type <code>chrome://extensions/shortcuts</code> in the address bar and find “Ollama Web Translator”."
+  },
+  "optSecSites": {
+    "message": "Site filter"
+  },
+  "optUseWhitelist": {
+    "message": "Allowlist mode (only allowlisted sites can be translated)"
+  },
+  "optWhitelist": {
+    "message": "Allowlist (one domain per line, e.g. example.com)"
+  },
+  "optBlacklist": {
+    "message": "Blocklist (used when allowlist mode is off)"
+  },
+  "optSecCache": {
+    "message": "Translation cache"
+  },
+  "optLoading": {
+    "message": "Loading…"
+  },
+  "optCacheHint": {
+    "message": "Cache entries are keyed by page URL + source text + model / target language / prompt, so changing these settings uses new translations automatically."
+  },
+  "optClearCache": {
+    "message": "Clear all cached translations"
+  },
+  "optSave": {
+    "message": "Save settings"
+  },
+  "optSaved": {
+    "message": "✓ Saved"
+  },
+  "optModelsConnFailed": {
+    "message": "— Connection failed, check the server —"
+  },
+  "optModelsNone": {
+    "message": "— No models installed —"
+  },
+  "optModelKeptOffline": {
+    "message": "$P1$ (not connected, current choice kept)",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optModelNotInstalled": {
+    "message": "$P1$ (not installed)",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optPromptMissPlaceholder": {
+    "message": "the rule to keep placeholders {1}...{/1} (inline formatting such as links and bold will break)"
+  },
+  "optPromptMissOnly": {
+    "message": "the “output only the translation, no explanations” rule (the model may add explanatory prefixes)"
+  },
+  "optPromptMissVar": {
+    "message": "the {{targetLang}} variable (the target language selected above will no longer apply)"
+  },
+  "optPromptWarn": {
+    "message": "⚠ The prompt seems to be missing $P1$. You can still save it.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optErrBadUrl": {
+    "message": "The server address is not valid"
+  },
+  "optErrNoPermission": {
+    "message": "Access to this address wasn't granted, so a remote Ollama can't be used"
+  },
+  "optConnecting": {
+    "message": "Connecting…"
+  },
+  "optConnOk": {
+    "message": "✓ Connected"
+  },
+  "optConnOkUnsaved": {
+    "message": "✓ Connected (address not saved yet)"
+  },
+  "optConnFail": {
+    "message": "✗ Connection failed: $P1$. Make sure ollama serve is running and OLLAMA_ORIGINS is set.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "anaNoModel": {
+    "message": "Diagnosis: no model selected. Choose one in the drop-down above and try again."
+  },
+  "ana403": {
+    "message": "Diagnosis: Ollama rejected the extension's request (403). This is almost always OLLAMA_ORIGINS not being set:\n  1. macOS app: run launchctl setenv OLLAMA_ORIGINS \"chrome-extension://*\" in Terminal\n  2. Then fully quit and restart Ollama (menu bar icon → Quit Ollama)\n  3. Command line: OLLAMA_ORIGINS=\"chrome-extension://*\" ollama serve"
+  },
+  "ana404": {
+    "message": "Diagnosis: endpoint or model not found (404).\n  1. Check the model name matches ollama list exactly (click “Refresh list” and choose again)\n  2. Very old Ollama versions may lack /api/chat; please upgrade Ollama"
+  },
+  "ana500": {
+    "message": "Diagnosis: Ollama internal error (500), often a model that failed to load for lack of memory.\n  Try a smaller model (such as qwen2.5:3b) or check the Ollama logs."
+  },
+  "anaTimeout": {
+    "message": "Diagnosis: no response within 60s.\n  1. The first call loads the model into memory and large models can time out; warm it up first with ollama run <model> in Terminal\n  2. On slower machines, use a smaller model (qwen2.5:3b)"
+  },
+  "anaNetwork": {
+    "message": "Diagnosis: couldn't connect ($P1$).\n  1. Ollama isn't running: run ollama serve in Terminal or open Ollama.app\n  2. Wrong server address: the default is http://localhost:11434\n  3. Check the server responds with curl http://localhost:11434/api/tags",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "anaEmpty": {
+    "message": "Diagnosis: the model returned nothing. It may not suit translation; try a model such as qwen2.5:7b."
+  },
+  "anaUnknown": {
+    "message": "Diagnosis: unknown error ($P1$). Use the log above together with the service worker console to investigate.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optTesting": {
+    "message": "Testing…"
+  },
+  "logUrl": {
+    "message": "Server address: $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "logModelLang": {
+    "message": "Model: $P1$   Target language: $P2$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "logNotSelected": {
+    "message": "(not selected)"
+  },
+  "logAborted": {
+    "message": "✗ Test aborted"
+  },
+  "logThinkPrompt": {
+    "message": "Think mode: $P1$   Prompt: $P2$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "wordOn": {
+    "message": "on"
+  },
+  "wordOff": {
+    "message": "off"
+  },
+  "promptBuiltin": {
+    "message": "built-in default"
+  },
+  "promptCustom": {
+    "message": "custom"
+  },
+  "logStep1": {
+    "message": "① Checking the server (/api/tags) …"
+  },
+  "logUnreachable": {
+    "message": "✗ Server unreachable: $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "logReachable": {
+    "message": "✓ Server reachable"
+  },
+  "logStep2": {
+    "message": "② Calling /api/chat to translate: \"$P1$\"",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "logFirstSlow": {
+    "message": "(The first call loads the model and may be slow, please wait)"
+  },
+  "logOk": {
+    "message": "✓ Translated (took $P1$s)",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "logResult": {
+    "message": "Translation: $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "logReady": {
+    "message": "Settings work. You're ready to translate web pages."
+  },
+  "logInternalErr": {
+    "message": "Internal extension messaging failed"
+  },
+  "logFail": {
+    "message": "✗ Translation failed (took $P1$s)  Error code: $P2$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "logDetail": {
+    "message": "Details: $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "cacheInfo": {
+    "message": "$P1$ cached translations (limit 3,000; the oldest are removed automatically).",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "cacheInfoBytes": {
+    "message": "$P1$ cached translations, about $P2$ MB of extension storage in use (limit 3,000; the oldest are removed automatically).",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "cacheReadFail": {
+    "message": "Couldn't read cache info: $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "cacheConfirm": {
+    "message": "Clear all cached translations? Pages you've translated will call the model again next time."
+  },
+  "cacheCleared": {
+    "message": "✓ Cleared $P1$ cached translations",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "shortcutNotSet": {
+    "message": "Not set"
+  },
+  "injFailBtn": {
+    "message": "Failed · Retry"
+  },
+  "injFailTitle": {
+    "message": "Translation failed"
+  },
+  "qStopped": {
+    "message": "Stopped automatically after $P1$ failures in a row (last error: $P2$)",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "qStoppedRetry": {
+    "message": "$P1$. Click to turn translation back on",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "qRetried": {
+    "message": "$P1$ (retried automatically $P2$ times)",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "bgNoModel": {
+    "message": "No model selected. Choose one in the extension settings."
+  },
+  "bgOllamaStatus": {
+    "message": "Ollama returned $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "bgEmptyThink": {
+    "message": "The model only output its reasoning, with no translation"
+  },
+  "bgEmpty": {
+    "message": "The model returned nothing"
+  },
+  "bgCancelled": {
+    "message": "Cancelled"
+  },
+  "bgTimeout": {
+    "message": "Translation timed out ($P1$s)",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "bgCannotRun": {
+    "message": "Translation can't run on this page (built-in or protected browser pages aren't supported). On normal web pages, reload and try again."
+  },
+  "bgNoResponse": {
+    "message": "The page script isn't responding. Reload the page and try again."
   }
 }

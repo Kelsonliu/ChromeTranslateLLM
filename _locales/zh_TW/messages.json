@@ -1,0 +1,523 @@
+{
+  "extName": {
+    "message": "Ollama 沉浸式翻譯"
+  },
+  "extShortName": {
+    "message": "Ollama 翻譯"
+  },
+  "extDescription": {
+    "message": "呼叫本機 Ollama 中的大型語言模型翻譯網頁：雙語對照，捲動即譯，資料不離開本機，無需雲端 API Key。"
+  },
+  "actionTitle": {
+    "message": "Ollama 沉浸式翻譯"
+  },
+  "cmdToggle": {
+    "message": "開啟/關閉目前頁面翻譯"
+  },
+  "unknownError": {
+    "message": "未知錯誤"
+  },
+  "notSelected": {
+    "message": "未選擇"
+  },
+  "labelModel": {
+    "message": "模型"
+  },
+  "listSep": {
+    "message": "；"
+  },
+  "popupToggle": {
+    "message": "翻譯本頁"
+  },
+  "popupPending": {
+    "message": "待翻譯"
+  },
+  "popupTranslated": {
+    "message": "已翻譯"
+  },
+  "popupParagraphs": {
+    "message": "$P1$ 段",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "popupSettings": {
+    "message": "設定"
+  },
+  "popupShortcutHint": {
+    "message": "快速鍵 Alt+T"
+  },
+  "popupNothingFound": {
+    "message": "本頁暫未發現需要翻譯的內容（可能已是目標語言）。捲動或頁面載入新內容後會自動繼續。"
+  },
+  "popupCannotConnectHtml": {
+    "message": "<b>無法連線 Ollama</b>（$P1$）<br>請檢查：<br>1. Ollama 服務是否已啟動（<code>ollama serve</code>）<br>2. 是否已設定 <code>OLLAMA_ORIGINS=\"chrome-extension://*\"</code> 並重新啟動<br>3. 設定頁中的服務位址是否正確",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "popupNoModelHtml": {
+    "message": "尚未選擇模型，請先到<b>設定</b>頁選擇一個已安裝的模型。"
+  },
+  "popupStoppedHtml": {
+    "message": "<b>翻譯已自動停止</b><br>$P1$<br>詳細記錄見頁面主控台（F12）與擴充功能 Service Worker 主控台。重新開啟開關即可重試。",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "popupCannotEnableHtml": {
+    "message": "<b>無法開啟翻譯</b><br>$P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optPageTitle": {
+    "message": "Ollama 沉浸式翻譯 · 設定"
+  },
+  "optSecService": {
+    "message": "Ollama 服務"
+  },
+  "optUrl": {
+    "message": "服務位址"
+  },
+  "optTestConn": {
+    "message": "測試連線"
+  },
+  "optConnHint": {
+    "message": "儲存非 localhost 位址時會要求相應網站的存取權限。"
+  },
+  "optModelPlaceholder": {
+    "message": "— 請先連線 Ollama —"
+  },
+  "optRefreshModels": {
+    "message": "重新整理清單"
+  },
+  "optModelHint": {
+    "message": "推薦 qwen2.5:7b、gemma2:9b 等翻譯表現好的模型。"
+  },
+  "optTestLabel": {
+    "message": "翻譯測試"
+  },
+  "optTestBtn": {
+    "message": "測試翻譯"
+  },
+  "optTestHint": {
+    "message": "用目前表單中的設定（無需先儲存）實際呼叫一次 /api/chat，驗證模型可用；失敗時輸出診斷記錄。"
+  },
+  "optSecTranslation": {
+    "message": "翻譯選項"
+  },
+  "optTargetLang": {
+    "message": "目標語言"
+  },
+  "optTemperature": {
+    "message": "溫度"
+  },
+  "optTempHint": {
+    "message": "翻譯任務建議低隨機性（0.1 ~ 0.4）。"
+  },
+  "optThinking": {
+    "message": "允許模型思考（think 模式）"
+  },
+  "optThinkingHintHtml": {
+    "message": "預設關閉。qwen3、deepseek-r1 等推理模型開啟後會先輸出一大段推理再給譯文，每段耗時增加數倍，翻譯任務通常無需如此。關閉後若模型仍輸出 <code>&lt;think&gt;</code> 內容，擴充功能會自動過濾。"
+  },
+  "optStyle": {
+    "message": "譯文樣式"
+  },
+  "optStyleMuted": {
+    "message": "淺色文字"
+  },
+  "optStyleBorder": {
+    "message": "左側直線"
+  },
+  "optStyleUnderline": {
+    "message": "淡色底線"
+  },
+  "optSecPrompt": {
+    "message": "翻譯提示詞（Prompt）"
+  },
+  "optPromptHintHtml": {
+    "message": "傳送給模型的系統提示詞。<code>{{targetLang}}</code> 會被自動替換為上面選擇的目標語言。<br>可在此加入你自己的要求，例如固定術語表（<code>Transformer 一律譯為「變換器」</code>）、地區用語（<code>使用台灣繁體用語習慣</code>）、文體（<code>保持學術論文語氣</code>）等。"
+  },
+  "optResetPrompt": {
+    "message": "恢復預設提示詞"
+  },
+  "optSecShortcut": {
+    "message": "快速鍵"
+  },
+  "optShortcutLabel": {
+    "message": "開關翻譯快速鍵："
+  },
+  "optShortcutHint": {
+    "message": "Chrome 基於安全限制，不允許擴充功能在自己的頁面中修改快速鍵，需要在瀏覽器的快速鍵管理頁中設定。"
+  },
+  "optOpenShortcuts": {
+    "message": "開啟 Chrome 快速鍵設定頁"
+  },
+  "optShortcutManualHtml": {
+    "message": "或手動在網址列輸入 <code>chrome://extensions/shortcuts</code>，找到「Ollama 沉浸式翻譯」修改。"
+  },
+  "optSecSites": {
+    "message": "網站過濾"
+  },
+  "optUseWhitelist": {
+    "message": "啟用白名單模式（僅白名單網站可翻譯）"
+  },
+  "optWhitelist": {
+    "message": "白名單（每行一個網域，如 example.com）"
+  },
+  "optBlacklist": {
+    "message": "黑名單（白名單模式關閉時生效）"
+  },
+  "optSecCache": {
+    "message": "譯文快取"
+  },
+  "optLoading": {
+    "message": "讀取中…"
+  },
+  "optCacheHint": {
+    "message": "快取按「頁面網址 + 原文 + 模型 / 目標語言 / 提示詞」區分，修改這些設定後會自動使用新譯文。"
+  },
+  "optClearCache": {
+    "message": "清除全部譯文快取"
+  },
+  "optSave": {
+    "message": "儲存設定"
+  },
+  "optSaved": {
+    "message": "✓ 已儲存"
+  },
+  "optModelsConnFailed": {
+    "message": "— 連線失敗，請檢查服務 —"
+  },
+  "optModelsNone": {
+    "message": "— 未安裝任何模型 —"
+  },
+  "optModelKeptOffline": {
+    "message": "$P1$（未連線，保留目前選擇）",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optModelNotInstalled": {
+    "message": "$P1$（未安裝）",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optPromptMissPlaceholder": {
+    "message": "佔位符 {1}...{/1} 的保留規則（連結、粗體等行內格式會錯亂）"
+  },
+  "optPromptMissOnly": {
+    "message": "「只輸出譯文、不要解釋」的約束（模型可能加上說明性前綴）"
+  },
+  "optPromptMissVar": {
+    "message": "{{targetLang}} 變數（上面的目標語言選擇將不再生效）"
+  },
+  "optPromptWarn": {
+    "message": "⚠ 提示詞中似乎缺少：$P1$。仍可儲存。",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optErrBadUrl": {
+    "message": "服務位址格式不正確"
+  },
+  "optErrNoPermission": {
+    "message": "未授予該位址的存取權限，無法呼叫遠端 Ollama"
+  },
+  "optConnecting": {
+    "message": "連線中…"
+  },
+  "optConnOk": {
+    "message": "✓ 連線成功"
+  },
+  "optConnOkUnsaved": {
+    "message": "✓ 連線成功（位址尚未儲存）"
+  },
+  "optConnFail": {
+    "message": "✗ 連線失敗：$P1$。請確認已執行 ollama serve，且已設定 OLLAMA_ORIGINS。",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "anaNoModel": {
+    "message": "原因分析：尚未選擇模型。請在上方下拉選單選擇後重試。"
+  },
+  "ana403": {
+    "message": "原因分析：Ollama 拒絕了擴充功能的請求（403）。這幾乎總是 OLLAMA_ORIGINS 未設定：\n  1. macOS App 版：終端機執行 launchctl setenv OLLAMA_ORIGINS \"chrome-extension://*\"\n  2. 然後完全結束並重新啟動 Ollama（選單列圖示 → Quit Ollama）\n  3. 命令列版：OLLAMA_ORIGINS=\"chrome-extension://*\" ollama serve"
+  },
+  "ana404": {
+    "message": "原因分析：介面或模型不存在（404）。\n  1. 檢查模型名稱是否與 ollama list 輸出完全一致（按「重新整理清單」重選）\n  2. 若 Ollama 版本過舊可能沒有 /api/chat 介面，請升級 Ollama"
+  },
+  "ana500": {
+    "message": "原因分析：Ollama 內部錯誤（500），常見為記憶體不足導致模型載入失敗。\n  嘗試換更小的模型（如 qwen2.5:3b），或查看 Ollama 記錄。"
+  },
+  "anaTimeout": {
+    "message": "原因分析：請求超過 60s 未回應。\n  1. 首次呼叫需要把模型載入記憶體，大模型可能逾時——先在終端機跑一次 ollama run <模型名> 預熱\n  2. 機器算力不足時換小模型（qwen2.5:3b）"
+  },
+  "anaNetwork": {
+    "message": "原因分析：無法建立連線（$P1$）。\n  1. Ollama 服務未啟動：終端機執行 ollama serve 或開啟 Ollama.app\n  2. 服務位址錯誤：預設應為 http://localhost:11434\n  3. 用 curl http://localhost:11434/api/tags 驗證服務是否有回應",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "anaEmpty": {
+    "message": "原因分析：模型回傳了空內容。該模型可能不適合翻譯任務，建議換 qwen2.5:7b 等模型。"
+  },
+  "anaUnknown": {
+    "message": "原因分析：未知錯誤（$P1$）。請把上方記錄和 Service Worker 主控台輸出一起用於排查。",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optTesting": {
+    "message": "測試中…"
+  },
+  "logUrl": {
+    "message": "服務位址: $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "logModelLang": {
+    "message": "模型: $P1$   目標語言: $P2$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "logNotSelected": {
+    "message": "（未選擇）"
+  },
+  "logAborted": {
+    "message": "✗ 測試中止"
+  },
+  "logThinkPrompt": {
+    "message": "思考模式: $P1$   提示詞: $P2$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "wordOn": {
+    "message": "開啟"
+  },
+  "wordOff": {
+    "message": "關閉"
+  },
+  "promptBuiltin": {
+    "message": "內建預設"
+  },
+  "promptCustom": {
+    "message": "自訂"
+  },
+  "logStep1": {
+    "message": "① 檢查服務連通性 (/api/tags) …"
+  },
+  "logUnreachable": {
+    "message": "✗ 服務無法連線: $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "logReachable": {
+    "message": "✓ 服務可連線"
+  },
+  "logStep2": {
+    "message": "② 呼叫 /api/chat 翻譯: \"$P1$\"",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "logFirstSlow": {
+    "message": "（首次呼叫需載入模型，可能較慢，請稍候）"
+  },
+  "logOk": {
+    "message": "✓ 翻譯成功（耗時 $P1$s）",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "logResult": {
+    "message": "譯文: $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "logReady": {
+    "message": "設定可用，可以正常翻譯網頁了。"
+  },
+  "logInternalErr": {
+    "message": "擴充功能內部通訊失敗"
+  },
+  "logFail": {
+    "message": "✗ 翻譯失敗（耗時 $P1$s）  錯誤碼: $P2$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "logDetail": {
+    "message": "詳情: $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "cacheInfo": {
+    "message": "目前快取 $P1$ 筆譯文（上限 3000 筆，超出自動清理最舊的）。",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "cacheInfoBytes": {
+    "message": "目前快取 $P1$ 筆譯文，擴充功能儲存空間共佔用約 $P2$ MB（上限 3000 筆，超出自動清理最舊的）。",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "cacheReadFail": {
+    "message": "讀取快取資訊失敗：$P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "cacheConfirm": {
+    "message": "確定清除全部譯文快取？已翻譯過的頁面再次開啟時將重新呼叫模型翻譯。"
+  },
+  "cacheCleared": {
+    "message": "✓ 已清除 $P1$ 筆快取",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "shortcutNotSet": {
+    "message": "未設定"
+  },
+  "injFailBtn": {
+    "message": "譯失敗·重試"
+  },
+  "injFailTitle": {
+    "message": "翻譯失敗"
+  },
+  "qStopped": {
+    "message": "連續失敗 $P1$ 次已自動停止（最後錯誤：$P2$）",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "qStoppedRetry": {
+    "message": "$P1$。點擊重新開啟翻譯",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "qRetried": {
+    "message": "$P1$（已自動重試 $P2$ 次）",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "bgNoModel": {
+    "message": "尚未選擇模型，請在擴充功能設定中選擇。"
+  },
+  "bgOllamaStatus": {
+    "message": "Ollama 回傳 $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "bgEmptyThink": {
+    "message": "模型只輸出了思考過程，未給出譯文"
+  },
+  "bgEmpty": {
+    "message": "模型回傳為空"
+  },
+  "bgCancelled": {
+    "message": "已取消"
+  },
+  "bgTimeout": {
+    "message": "翻譯逾時（$P1$s）",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "bgCannotRun": {
+    "message": "無法在此頁面執行翻譯（瀏覽器內建頁面/受保護頁面不支援）。一般網頁請重新整理後重試。"
+  },
+  "bgNoResponse": {
+    "message": "內容指令碼無回應，請重新整理頁面後重試。"
+  }
+}

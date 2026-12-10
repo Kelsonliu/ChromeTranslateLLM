@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <link rel="stylesheet" href="popup.css" />
@@ -7,11 +7,11 @@
 <body>
   <div class="header">
     <span class="logo">🦙</span>
-    <span class="title">Ollama 沉浸式翻译</span>
+    <span class="title" data-i18n="extName">Ollama Web Translator</span>
   </div>
 
   <div class="row toggle-row">
-    <span>翻译本页</span>
+    <span data-i18n="popupToggle">Translate this page</span>
     <label class="switch">
       <input type="checkbox" id="toggle" />
       <span class="slider"></span>
@@ -19,27 +19,28 @@
   </div>
 
   <div class="row info-row">
-    <span class="label">模型</span>
+    <span class="label" data-i18n="labelModel">Model</span>
     <span id="model" class="value">—</span>
   </div>
 
   <div class="row info-row">
-    <span class="label">待翻译</span>
-    <span id="pending" class="value">0 段</span>
+    <span class="label" data-i18n="popupPending">Pending</span>
+    <span id="pending" class="value">0</span>
   </div>
 
   <div class="row info-row">
-    <span class="label">已翻译</span>
-    <span id="translated" class="value">0 段</span>
+    <span class="label" data-i18n="popupTranslated">Translated</span>
+    <span id="translated" class="value">0</span>
   </div>
 
   <div id="status" class="status hidden"></div>
 
   <div class="footer">
-    <a href="#" id="openOptions">设置</a>
-    <span class="hint">快捷键 Alt+T</span>
+    <a href="#" id="openOptions" data-i18n="popupSettings">Settings</a>
+    <span class="hint" data-i18n="popupShortcutHint">Shortcut: Alt+T</span>
   </div>
 
+  <script src="../shared/i18n.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>

@@ -9,11 +9,13 @@
   'use strict';
 
   const $ = (id) => document.getElementById(id);
+  const { t } = window.ollamaI18n;
+  window.ollamaI18n.apply();
 
   const DEFAULTS = {
     ollamaUrl: 'http://localhost:11434',
     model: '',
-    targetLang: '简体中文',
+    targetLang: window.ollamaI18n.defaultTargetLang(), // 跟随浏览器界面语言
     temperature: 0.1,
     translationStyle: 'muted',
     blacklist: [],
@@ -65,7 +67,8 @@
    */
   async function refreshModels(keepValue) {
     const sel = $('model');
-    sel.innerHTML = '<option value="">加载中…</option>';
+    sel.innerHTML = '';
+    addOption(sel, '', t('optLoading'));
     let res;
     try {
       res = await chrome.runtime.sendMessage({ type: 'GET_MODELS', overrides: { ollamaUrl: formUrl() } });
@@ -75,14 +78,14 @@
     sel.innerHTML = '';
     const models = (res && res.models) || [];
     if (res && res.error) {
-      addOption(sel, '', '— 连接失败，请检查服务 —');
+      addOption(sel, '', t('optModelsConnFailed'));
     } else if (!models.length) {
-      addOption(sel, '', '— 未安装任何模型 —');
+      addOption(sel, '', t('optModelsNone'));
     }
     for (const name of models) addOption(sel, name);
     if (keepValue) {
       if (!models.includes(keepValue)) {
-        addOption(sel, keepValue, keepValue + (res && res.error ? '（未连接，保留当前选择）' : '（未安装）'));
+        addOption(sel, keepValue, t(res && res.error ? 'optModelKeptOffline' : 'optModelNotInstalled', keepValue));
       }
       sel.value = keepValue;
     }
@@ -98,12 +101,12 @@
     const v = $('systemPrompt').value;
     const el = $('promptWarn');
     const missing = [];
-    if (!/\{1\}|\{\/1\}|占位符/.test(v)) missing.push('占位符 {1}...{/1} 的保留规则（链接、加粗等行内格式会错乱）');
-    if (!/只输出|仅输出|不要[^\n]*解释/.test(v)) missing.push('“只输出译文、不要解释”的约束（模型可能加上说明性前缀）');
-    if (!v.includes('{{targetLang}}')) missing.push('{{targetLang}} 变量（上面的目标语言选择将不再生效）');
+    if (!/\{1\}|\{\/1\}|占位符|placeholder/i.test(v)) missing.push(t('optPromptMissPlaceholder'));
+    if (!/只输出|仅输出|不要[^\n]*解释|(output|return) only|only (output|return)|no explanation/i.test(v)) missing.push(t('optPromptMissOnly'));
+    if (!v.includes('{{targetLang}}')) missing.push(t('optPromptMissVar'));
     if (missing.length) {
       el.className = 'hint error';
-      el.textContent = '⚠ 提示词中似乎缺少：' + missing.join('；') + '。仍可保存。';
+      el.textContent = t('optPromptWarn', missing.join(t('listSep')));
     } else {
       el.className = 'hint';
       el.textContent = '';
@@ -124,11 +127,11 @@
   /** 非 localhost 地址需要动态申请 host permission */
   async function ensureHostPermission(urlStr) {
     let url;
-    try { url = new URL(urlStr); } catch { throw new Error('服务地址格式不正确'); }
+    try { url = new URL(urlStr); } catch { throw new Error(t('optErrBadUrl')); }
     if (['localhost', '127.0.0.1'].includes(url.hostname)) return true;
     const originPattern = `${url.protocol}//${url.hostname}${url.port ? ':' + url.port : ''}/*`;
     const granted = await chrome.permissions.request({ origins: [originPattern] });
-    if (!granted) throw new Error('未授予该地址的访问权限，无法调用远程 Ollama');
+    if (!granted) throw new Error(t('optErrNoPermission'));
     return true;
   }
 
@@ -163,7 +166,7 @@
     };
 
     await chrome.storage.local.set({ settings });
-    hint.textContent = '✓ 已保存';
+    hint.textContent = t('optSaved');
     setTimeout(() => { hint.textContent = ''; }, 2000);
   }
 
@@ -179,18 +182,17 @@
       return;
     }
     hintEl.className = 'hint';
-    hintEl.textContent = '连接中…';
+    hintEl.textContent = t('optConnecting');
 
     // 用表单里的地址临时探活，不写入存储（点「保存设置」才真正生效）
     const res = await chrome.runtime.sendMessage({ type: 'PING_OLLAMA', overrides: { ollamaUrl: url } });
     if (res.ok) {
       hintEl.className = 'hint ok';
-      hintEl.textContent = '✓ 连接成功' + (url !== (await loadSettings()).ollamaUrl ? '（地址尚未保存）' : '');
+      hintEl.textContent = t(url !== (await loadSettings()).ollamaUrl ? 'optConnOkUnsaved' : 'optConnOk');
       refreshModels($('model').value);
     } else {
       hintEl.className = 'hint error';
-      hintEl.textContent =
-        '✗ 连接失败：' + res.error + '。请确认已运行 ollama serve，且已设置 OLLAMA_ORIGINS。';
+      hintEl.textContent = t('optConnFail', res.error);
     }
   }
 
@@ -203,7 +205,7 @@
     logEl.classList.remove('hidden');
     const line = document.createElement('span');
     line.className = cls || '';
-    const time = new Date().toLocaleTimeString('zh-CN', { hour12: false });
+    const time = new Date().toLocaleTimeString(chrome.i18n.getUILanguage(), { hour12: false });
     line.textContent = `[${time}] ${text}\n`;
     logEl.appendChild(line);
     logEl.scrollTop = logEl.scrollHeight;
@@ -214,47 +216,22 @@
   /** 按错误码给出具体排查建议 */
   function analyzeError(code, message) {
     const c = String(code || '');
-    if (c === 'NO_MODEL') {
-      return '原因分析：尚未选择模型。请在上方下拉框选择后重试。';
-    }
-    if (c === 'HTTP_403') {
-      return '原因分析：Ollama 拒绝了扩展的请求（403）。这几乎总是 OLLAMA_ORIGINS 未配置：\n' +
-        '  1. macOS App 版：终端执行 launchctl setenv OLLAMA_ORIGINS "chrome-extension://*"\n' +
-        '  2. 然后完全退出并重启 Ollama（菜单栏图标 → Quit Ollama）\n' +
-        '  3. 命令行版：OLLAMA_ORIGINS="chrome-extension://*" ollama serve';
-    }
-    if (c === 'HTTP_404') {
-      return '原因分析：接口或模型不存在（404）。\n' +
-        '  1. 检查模型名是否与 ollama list 输出完全一致（点「刷新列表」重选）\n' +
-        '  2. 若 Ollama 版本过旧可能没有 /api/chat 接口，请升级 Ollama';
-    }
-    if (c === 'HTTP_500') {
-      return '原因分析：Ollama 内部错误（500），常见为内存不足导致模型加载失败。\n' +
-        '  尝试换更小的模型（如 qwen2.5:3b），或查看 Ollama 日志。';
-    }
-    if (c === 'TIMEOUT') {
-      return '原因分析：请求超过 60s 未返回。\n' +
-        '  1. 首次调用需要把模型加载进内存，大模型可能超时——先在终端跑一次 ollama run <模型名> 预热\n' +
-        '  2. 机器算力不足时换小模型（qwen2.5:3b）';
-    }
-    if (c === 'NETWORK') {
-      return '原因分析：无法建立连接（' + message + '）。\n' +
-        '  1. Ollama 服务未启动：终端执行 ollama serve 或打开 Ollama.app\n' +
-        '  2. 服务地址错误：默认应为 http://localhost:11434\n' +
-        '  3. 用 curl http://localhost:11434/api/tags 验证服务是否有响应';
-    }
-    if (c === 'EMPTY') {
-      return '原因分析：模型返回了空内容。该模型可能不适合翻译任务，建议换 qwen2.5:7b 等模型。';
-    }
-    return '原因分析：未知错误（' + c + '）。请把上方日志和 Service Worker 控制台输出一起用于排查。';
+    const keys = {
+      NO_MODEL: 'anaNoModel', HTTP_403: 'ana403', HTTP_404: 'ana404', HTTP_500: 'ana500',
+      TIMEOUT: 'anaTimeout', EMPTY: 'anaEmpty',
+    };
+    if (keys[c]) return t(keys[c]);
+    if (c === 'NETWORK') return t('anaNetwork', message);
+    return t('anaUnknown', c);
   }
+
 
   async function testTranslate() {
     const btn = $('testTranslate');
     const logEl = $('testLog');
     logEl.innerHTML = '';
     btn.disabled = true;
-    btn.textContent = '测试中…';
+    btn.textContent = t('optTesting');
 
     try {
       const text = $('testText').value.trim() || 'Hello, world!';
@@ -262,11 +239,11 @@
       const model = $('model').value;
       const targetLang = $('targetLang').value;
 
-      testLog(`服务地址: ${url}`, 'dim');
-      testLog(`模型: ${model || '（未选择）'}   目标语言: ${targetLang}`, 'dim');
+      testLog(t('logUrl', url), 'dim');
+      testLog(t('logModelLang', model || t('logNotSelected'), targetLang), 'dim');
 
       if (!model) {
-        testLog('✗ 测试中止', 'err');
+        testLog(t('logAborted'), 'err');
         testLog(analyzeError('NO_MODEL'), 'err');
         return;
       }
@@ -279,20 +256,20 @@
         enableThinking: $('enableThinking').checked,
         systemPrompt: promptVal === defaultPrompt.trim() ? '' : promptVal,
       };
-      testLog(`思考模式: ${$('enableThinking').checked ? '开启' : '关闭'}` +
-        `   提示词: ${promptVal === defaultPrompt.trim() ? '内置默认' : '自定义'}`, 'dim');
+      testLog(t('logThinkPrompt', t($('enableThinking').checked ? 'wordOn' : 'wordOff'),
+        t(promptVal === defaultPrompt.trim() ? 'promptBuiltin' : 'promptCustom')), 'dim');
 
-      testLog('① 检查服务连通性 (/api/tags) …');
+      testLog(t('logStep1'));
       const ping = await chrome.runtime.sendMessage({ type: 'PING_OLLAMA', overrides });
       if (!ping.ok) {
-        testLog(`✗ 服务不可达: ${ping.error}`, 'err');
+        testLog(t('logUnreachable', ping.error), 'err');
         testLog(analyzeError('NETWORK', ping.error), 'err');
         return;
       }
-      testLog('✓ 服务可达', 'ok');
+      testLog(t('logReachable'), 'ok');
 
-      testLog(`② 调用 /api/chat 翻译: "${text.slice(0, 60)}${text.length > 60 ? '…' : ''}"`);
-      testLog('（首次调用需加载模型，可能较慢，请稍候）', 'dim');
+      testLog(t('logStep2', text.slice(0, 60) + (text.length > 60 ? '…' : '')));
+      testLog(t('logFirstSlow'), 'dim');
       const t0 = performance.now();
       const res = await chrome.runtime.sendMessage({
         type: 'TRANSLATE_REQUEST',
@@ -302,19 +279,19 @@
       const elapsed = ((performance.now() - t0) / 1000).toFixed(1);
 
       if (res && res.text) {
-        testLog(`✓ 翻译成功（耗时 ${elapsed}s）`, 'ok');
-        testLog(`译文: ${res.text}`, 'ok');
-        testLog('配置可用，可以正常翻译网页了。', 'ok');
+        testLog(t('logOk', elapsed), 'ok');
+        testLog(t('logResult', res.text), 'ok');
+        testLog(t('logReady'), 'ok');
       } else {
         const code = res ? res.error : 'NO_RESPONSE';
-        const msg = res ? res.message || '' : '扩展内部通信失败';
-        testLog(`✗ 翻译失败（耗时 ${elapsed}s）  错误码: ${code}`, 'err');
-        if (msg) testLog(`详情: ${msg}`, 'err');
+        const msg = res ? res.message || '' : t('logInternalErr');
+        testLog(t('logFail', elapsed, code), 'err');
+        if (msg) testLog(t('logDetail', msg), 'err');
         testLog(analyzeError(code, msg), 'err');
       }
     } finally {
       btn.disabled = false;
-      btn.textContent = '测试翻译';
+      btn.textContent = t('optTestBtn');
     }
   }
 
@@ -334,18 +311,19 @@
       const keys = await cacheKeys();
       let bytes = 0;
       try { bytes = await chrome.storage.local.getBytesInUse(null); } catch { /* 旧版本无此 API */ }
-      $('cacheInfo').textContent = `当前缓存 ${keys.length} 条译文` +
-        (bytes ? `，扩展存储共占用约 ${(bytes / 1024 / 1024).toFixed(2)} MB` : '') + '（上限 3000 条，超出自动清理最旧的）。';
+      $('cacheInfo').textContent = bytes
+        ? t('cacheInfoBytes', keys.length, (bytes / 1024 / 1024).toFixed(2))
+        : t('cacheInfo', keys.length);
     } catch (e) {
-      $('cacheInfo').textContent = '读取缓存信息失败：' + e.message;
+      $('cacheInfo').textContent = t('cacheReadFail', e.message);
     }
   }
 
   async function clearCache() {
-    if (!confirm('确定清除全部译文缓存？已翻译过的页面再次打开时将重新调用模型翻译。')) return;
+    if (!confirm(t('cacheConfirm'))) return;
     const keys = await cacheKeys();
     await chrome.storage.local.remove(keys);
-    $('cacheInfo').textContent = `✓ 已清除 ${keys.length} 条缓存`;
+    $('cacheInfo').textContent = t('cacheCleared', keys.length);
     setTimeout(refreshCacheInfo, 1500);
   }
 
@@ -388,7 +366,7 @@
     try {
       const commands = await chrome.commands.getAll();
       const cmd = commands.find((c) => c.name === 'toggle-translation');
-      $('currentShortcut').textContent = cmd && cmd.shortcut ? cmd.shortcut : '未设置';
+      $('currentShortcut').textContent = cmd && cmd.shortcut ? cmd.shortcut : t('shortcutNotSet');
     } catch { /* 保留默认显示 */ }
   })();
 })();
