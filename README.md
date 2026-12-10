@@ -1,5 +1,7 @@
 # Ollama 沉浸式翻译（Chrome 插件）
 
+**简体中文** | [English](README.en.md)
+
 基于本地 Ollama 大模型的渐进式网页翻译插件。滚动到哪里，翻译到哪里：译文以双语对照形式插入原文下方，不破坏页面排版，数据完全不出本机。
 
 ## 功能特性
@@ -45,7 +47,13 @@ echo 'export OLLAMA_ORIGINS="chrome-extension://*"' >> ~/.zshrc
 
 ### 2. 安装模型
 
-推荐对中英互译友好的模型（按机器内存选择，模型名以 ollama.com 为准）：
+**Mac 用户优先推荐 `gemma4:e4b-mlx`**（中英互译效果好，MLX 版本在 Apple 芯片上运行更快）：
+
+```bash
+ollama pull gemma4:e4b-mlx
+```
+
+其他推荐对中英互译友好的模型（按机器内存选择，模型名以 ollama.com 为准）：
 
 ```bash
 ollama pull qwen3:30b-a3b-instruct-2507   # 24GB+：MoE，每次只激活约 3B 参数，速度快、质量高、无思考输出
