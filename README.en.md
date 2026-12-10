@@ -1,6 +1,10 @@
-# Ollama Immersive Translate (Chrome Extension)
+# Ollama Web Translator (Chrome Extension)
 
 [简体中文](README.md) | **English**
+
+> Chinese name: **Ollama 沉浸式翻译**
+
+**A Chrome extension that translates web pages with the LLMs running in your local Ollama.** No cloud API key needed, and you choose the model and the prompt.
 
 A progressive web page translator powered by a local Ollama LLM. It translates what you scroll to: translations are inserted below the original text as a bilingual view, the page layout stays intact, and your data never leaves your machine.
 
@@ -119,6 +123,7 @@ Dedicated translation models (such as Hunyuan-MT-7B) give high quality but use t
 │   └── styles.css         # High-specificity .ollama-trans-* styles
 ├── popup/                 # Toolbar popup: toggle, model, queue count, health check
 ├── options/               # Options page: address/model/language/temperature/style/block and allow lists
+├── _locales/              # localized extension name/description (en, zh_CN)
 └── icons/
 ```
 

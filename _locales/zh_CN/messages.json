@@ -1,0 +1,18 @@
+{
+  "extName": {
+    "message": "Ollama 沉浸式翻译",
+    "description": "在 Chrome 和 Chrome 应用商店中显示的扩展名称"
+  },
+  "extShortName": {
+    "message": "Ollama 翻译"
+  },
+  "extDescription": {
+    "message": "调用本地 Ollama 中的大模型翻译网页：双语对照，滚动即译，数据不出本机，无需云端 API Key。"
+  },
+  "actionTitle": {
+    "message": "Ollama 沉浸式翻译"
+  },
+  "cmdToggle": {
+    "message": "开启/关闭当前页面翻译"
+  }
+}

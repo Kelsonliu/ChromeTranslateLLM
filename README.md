@@ -2,6 +2,10 @@
 
 **简体中文** | [English](README.en.md)
 
+> 英文名：**Ollama Web Translator**
+
+**一个 Chrome 插件，调用你本机 Ollama 中的大模型来翻译网页。** 无需任何云端 API Key，换什么模型、用什么提示词，都由你决定。
+
 基于本地 Ollama 大模型的渐进式网页翻译插件。滚动到哪里，翻译到哪里：译文以双语对照形式插入原文下方，不破坏页面排版，数据完全不出本机。
 
 ## 功能特性
@@ -119,6 +123,7 @@ ollama pull qwen3:4b-instruct-2507        # 低配机器
 │   └── styles.css         # .ollama-trans-* 高特异性样式
 ├── popup/                 # 工具栏弹窗：开关、模型、队列数、健康检查
 ├── options/               # 设置页：地址/模型/语言/温度/样式/黑白名单
+├── _locales/              # 扩展名称/描述的中英文本地化
 └── icons/
 ```
 

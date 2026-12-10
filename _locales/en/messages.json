@@ -1,0 +1,18 @@
+{
+  "extName": {
+    "message": "Ollama Web Translator",
+    "description": "Extension name shown in Chrome and the Chrome Web Store"
+  },
+  "extShortName": {
+    "message": "Ollama Translator"
+  },
+  "extDescription": {
+    "message": "Translate web pages with LLMs running in your local Ollama. Bilingual view, translates as you scroll, data stays on your machine."
+  },
+  "actionTitle": {
+    "message": "Ollama Web Translator"
+  },
+  "cmdToggle": {
+    "message": "Toggle translation on the current page"
+  }
+}
