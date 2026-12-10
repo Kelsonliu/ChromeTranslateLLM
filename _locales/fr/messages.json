@@ -1,0 +1,523 @@
+{
+  "extName": {
+    "message": "Ollama Web Translator"
+  },
+  "extShortName": {
+    "message": "Ollama Translator"
+  },
+  "extDescription": {
+    "message": "Traduisez les pages web avec les LLM de votre Ollama local. Vue bilingue, traduction au défilement, vos données restent chez vous."
+  },
+  "actionTitle": {
+    "message": "Ollama Web Translator"
+  },
+  "cmdToggle": {
+    "message": "Activer/désactiver la traduction de la page"
+  },
+  "unknownError": {
+    "message": "Erreur inconnue"
+  },
+  "notSelected": {
+    "message": "Non sélectionné"
+  },
+  "labelModel": {
+    "message": "Modèle"
+  },
+  "listSep": {
+    "message": " ; "
+  },
+  "popupToggle": {
+    "message": "Traduire cette page"
+  },
+  "popupPending": {
+    "message": "En attente"
+  },
+  "popupTranslated": {
+    "message": "Traduits"
+  },
+  "popupParagraphs": {
+    "message": "$P1$ paragraphes",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "popupSettings": {
+    "message": "Paramètres"
+  },
+  "popupShortcutHint": {
+    "message": "Raccourci : Alt+T"
+  },
+  "popupNothingFound": {
+    "message": "Rien à traduire sur cette page pour l'instant (elle est peut-être déjà dans la langue cible). La traduction reprend automatiquement au défilement ou au chargement de nouveau contenu."
+  },
+  "popupCannotConnectHtml": {
+    "message": "<b>Impossible de se connecter à Ollama</b> ($P1$)<br>Vérifiez :<br>1. Ollama est-il lancé (<code>ollama serve</code>) ?<br>2. <code>OLLAMA_ORIGINS=\"chrome-extension://*\"</code> est-il défini, et Ollama redémarré ?<br>3. L'adresse du serveur dans les Paramètres est-elle correcte ?",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "popupNoModelHtml": {
+    "message": "Aucun modèle sélectionné. Ouvrez les <b>Paramètres</b> et choisissez d'abord un modèle installé."
+  },
+  "popupStoppedHtml": {
+    "message": "<b>La traduction s'est arrêtée automatiquement</b><br>$P1$<br>Consultez la console de la page (F12) et celle du service worker de l'extension. Réactivez l'interrupteur pour réessayer.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "popupCannotEnableHtml": {
+    "message": "<b>Impossible d'activer la traduction</b><br>$P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optPageTitle": {
+    "message": "Ollama Web Translator · Paramètres"
+  },
+  "optSecService": {
+    "message": "Service Ollama"
+  },
+  "optUrl": {
+    "message": "Adresse du serveur"
+  },
+  "optTestConn": {
+    "message": "Tester la connexion"
+  },
+  "optConnHint": {
+    "message": "L'enregistrement d'une adresse autre que localhost demande l'autorisation d'accéder à ce site."
+  },
+  "optModelPlaceholder": {
+    "message": "— Connectez-vous d'abord à Ollama —"
+  },
+  "optRefreshModels": {
+    "message": "Actualiser la liste"
+  },
+  "optModelHint": {
+    "message": "Des modèles qui traduisent bien, comme qwen2.5:7b ou gemma2:9b, sont recommandés."
+  },
+  "optTestLabel": {
+    "message": "Test de traduction"
+  },
+  "optTestBtn": {
+    "message": "Tester la traduction"
+  },
+  "optTestHint": {
+    "message": "Appelle une fois /api/chat avec les réglages de ce formulaire (sans enregistrer) pour vérifier que le modèle fonctionne ; en cas d'échec, affiche un journal de diagnostic."
+  },
+  "optSecTranslation": {
+    "message": "Traduction"
+  },
+  "optTargetLang": {
+    "message": "Langue cible"
+  },
+  "optTemperature": {
+    "message": "Température"
+  },
+  "optTempHint": {
+    "message": "Une faible part de hasard est conseillée pour la traduction (0,1 – 0,4)."
+  },
+  "optThinking": {
+    "message": "Autoriser le modèle à réfléchir (mode think)"
+  },
+  "optThinkingHintHtml": {
+    "message": "Désactivé par défaut. Activé, les modèles de raisonnement comme qwen3 et deepseek-r1 écrivent un long raisonnement avant la traduction, ce qui rend chaque paragraphe plusieurs fois plus lent, rarement utile pour traduire. S'il est désactivé et que le modèle renvoie quand même <code>&lt;think&gt;</code>, l'extension le filtre."
+  },
+  "optStyle": {
+    "message": "Style de la traduction"
+  },
+  "optStyleMuted": {
+    "message": "Texte clair"
+  },
+  "optStyleBorder": {
+    "message": "Trait à gauche"
+  },
+  "optStyleUnderline": {
+    "message": "Soulignement discret"
+  },
+  "optSecPrompt": {
+    "message": "Prompt de traduction"
+  },
+  "optPromptHintHtml": {
+    "message": "Le prompt système envoyé au modèle. <code>{{targetLang}}</code> est remplacé par la langue cible choisie ci-dessus.<br>Ajoutez-y vos propres règles : glossaire fixe (<code>Toujours traduire Transformer par « transformeur »</code>), usages régionaux (<code>Utiliser le français du Québec</code>) ou ton (<code>Garder un ton académique</code>)."
+  },
+  "optResetPrompt": {
+    "message": "Rétablir le prompt par défaut"
+  },
+  "optSecShortcut": {
+    "message": "Raccourci clavier"
+  },
+  "optShortcutLabel": {
+    "message": "Raccourci activer/désactiver :"
+  },
+  "optShortcutHint": {
+    "message": "Pour des raisons de sécurité, Chrome n'autorise pas les extensions à modifier les raccourcis depuis leurs pages. Réglez-le sur la page des raccourcis du navigateur."
+  },
+  "optOpenShortcuts": {
+    "message": "Ouvrir les raccourcis de Chrome"
+  },
+  "optShortcutManualHtml": {
+    "message": "Ou saisissez <code>chrome://extensions/shortcuts</code> dans la barre d'adresse et cherchez « Ollama Web Translator »."
+  },
+  "optSecSites": {
+    "message": "Filtre de sites"
+  },
+  "optUseWhitelist": {
+    "message": "Mode liste autorisée (seuls ces sites sont traduits)"
+  },
+  "optWhitelist": {
+    "message": "Liste autorisée (un domaine par ligne, ex. example.com)"
+  },
+  "optBlacklist": {
+    "message": "Liste bloquée (active quand le mode liste autorisée est désactivé)"
+  },
+  "optSecCache": {
+    "message": "Cache des traductions"
+  },
+  "optLoading": {
+    "message": "Chargement…"
+  },
+  "optCacheHint": {
+    "message": "Le cache distingue URL + texte source + modèle / langue cible / prompt : modifier ces réglages utilise automatiquement de nouvelles traductions."
+  },
+  "optClearCache": {
+    "message": "Vider tout le cache des traductions"
+  },
+  "optSave": {
+    "message": "Enregistrer"
+  },
+  "optSaved": {
+    "message": "✓ Enregistré"
+  },
+  "optModelsConnFailed": {
+    "message": "— Échec de connexion, vérifiez le serveur —"
+  },
+  "optModelsNone": {
+    "message": "— Aucun modèle installé —"
+  },
+  "optModelKeptOffline": {
+    "message": "$P1$ (non connecté, choix actuel conservé)",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optModelNotInstalled": {
+    "message": "$P1$ (non installé)",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optPromptMissPlaceholder": {
+    "message": "la règle de conservation des marqueurs {1}...{/1} (la mise en forme en ligne, liens et gras, sera cassée)"
+  },
+  "optPromptMissOnly": {
+    "message": "la règle « ne renvoyer que la traduction, sans explication » (le modèle peut ajouter des préfixes explicatifs)"
+  },
+  "optPromptMissVar": {
+    "message": "la variable {{targetLang}} (la langue cible choisie ci-dessus ne s'appliquera plus)"
+  },
+  "optPromptWarn": {
+    "message": "⚠ Il semble manquer au prompt $P1$. Vous pouvez quand même enregistrer.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optErrBadUrl": {
+    "message": "L'adresse du serveur n'est pas valide"
+  },
+  "optErrNoPermission": {
+    "message": "L'accès à cette adresse n'a pas été accordé : impossible d'utiliser un Ollama distant"
+  },
+  "optConnecting": {
+    "message": "Connexion…"
+  },
+  "optConnOk": {
+    "message": "✓ Connecté"
+  },
+  "optConnOkUnsaved": {
+    "message": "✓ Connecté (adresse pas encore enregistrée)"
+  },
+  "optConnFail": {
+    "message": "✗ Échec de connexion : $P1$. Vérifiez que ollama serve tourne et que OLLAMA_ORIGINS est défini.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "anaNoModel": {
+    "message": "Diagnostic : aucun modèle sélectionné. Choisissez-en un dans la liste ci-dessus et réessayez."
+  },
+  "ana403": {
+    "message": "Diagnostic : Ollama a refusé la requête de l'extension (403). C'est presque toujours OLLAMA_ORIGINS qui n'est pas défini :\n  1. App macOS : exécutez launchctl setenv OLLAMA_ORIGINS \"chrome-extension://*\" dans le Terminal\n  2. Puis quittez complètement et relancez Ollama (icône de la barre des menus → Quit Ollama)\n  3. Ligne de commande : OLLAMA_ORIGINS=\"chrome-extension://*\" ollama serve"
+  },
+  "ana404": {
+    "message": "Diagnostic : point d'accès ou modèle introuvable (404).\n  1. Vérifiez que le nom correspond exactement à ollama list (cliquez « Actualiser la liste » et choisissez à nouveau)\n  2. Les versions très anciennes d'Ollama n'ont pas /api/chat : mettez Ollama à jour"
+  },
+  "ana500": {
+    "message": "Diagnostic : erreur interne d'Ollama (500), souvent un modèle qui n'a pas pu se charger faute de mémoire.\n  Essayez un modèle plus petit (comme qwen2.5:3b) ou consultez les journaux d'Ollama."
+  },
+  "anaTimeout": {
+    "message": "Diagnostic : aucune réponse en 60 s.\n  1. Le premier appel charge le modèle en mémoire et les gros modèles peuvent expirer ; préchauffez-le avec ollama run <modèle> dans le Terminal\n  2. Sur une machine lente, utilisez un modèle plus petit (qwen2.5:3b)"
+  },
+  "anaNetwork": {
+    "message": "Diagnostic : connexion impossible ($P1$).\n  1. Ollama n'est pas lancé : exécutez ollama serve dans le Terminal ou ouvrez Ollama.app\n  2. Mauvaise adresse : par défaut http://localhost:11434\n  3. Vérifiez la réponse avec curl http://localhost:11434/api/tags",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "anaEmpty": {
+    "message": "Diagnostic : le modèle n'a rien renvoyé. Il ne convient peut-être pas à la traduction ; essayez un modèle comme qwen2.5:7b."
+  },
+  "anaUnknown": {
+    "message": "Diagnostic : erreur inconnue ($P1$). Utilisez le journal ci-dessus avec la console du service worker pour enquêter.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optTesting": {
+    "message": "Test en cours…"
+  },
+  "logUrl": {
+    "message": "Adresse du serveur : $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "logModelLang": {
+    "message": "Modèle : $P1$   Langue cible : $P2$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "logNotSelected": {
+    "message": "(non sélectionné)"
+  },
+  "logAborted": {
+    "message": "✗ Test interrompu"
+  },
+  "logThinkPrompt": {
+    "message": "Mode think : $P1$   Prompt : $P2$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "wordOn": {
+    "message": "activé"
+  },
+  "wordOff": {
+    "message": "désactivé"
+  },
+  "promptBuiltin": {
+    "message": "par défaut"
+  },
+  "promptCustom": {
+    "message": "personnalisé"
+  },
+  "logStep1": {
+    "message": "① Vérification du serveur (/api/tags) …"
+  },
+  "logUnreachable": {
+    "message": "✗ Serveur injoignable : $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "logReachable": {
+    "message": "✓ Serveur joignable"
+  },
+  "logStep2": {
+    "message": "② Appel de /api/chat pour traduire : \"$P1$\"",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "logFirstSlow": {
+    "message": "(Le premier appel charge le modèle et peut être lent, patientez)"
+  },
+  "logOk": {
+    "message": "✓ Traduit (en $P1$ s)",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "logResult": {
+    "message": "Traduction : $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "logReady": {
+    "message": "Réglages valides. Vous pouvez traduire des pages web."
+  },
+  "logInternalErr": {
+    "message": "Échec de la communication interne de l'extension"
+  },
+  "logFail": {
+    "message": "✗ Échec de la traduction (en $P1$ s)  Code : $P2$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "logDetail": {
+    "message": "Détails : $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "cacheInfo": {
+    "message": "$P1$ traductions en cache (limite 3 000 ; les plus anciennes sont supprimées automatiquement).",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "cacheInfoBytes": {
+    "message": "$P1$ traductions en cache, environ $P2$ Mo de stockage de l'extension (limite 3 000 ; les plus anciennes sont supprimées automatiquement).",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "cacheReadFail": {
+    "message": "Lecture du cache impossible : $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "cacheConfirm": {
+    "message": "Vider tout le cache ? Les pages déjà traduites rappelleront le modèle la prochaine fois."
+  },
+  "cacheCleared": {
+    "message": "✓ $P1$ traductions supprimées",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "shortcutNotSet": {
+    "message": "Non défini"
+  },
+  "injFailBtn": {
+    "message": "Échec · Réessayer"
+  },
+  "injFailTitle": {
+    "message": "Échec de la traduction"
+  },
+  "qStopped": {
+    "message": "Arrêt automatique après $P1$ échecs consécutifs (dernière erreur : $P2$)",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "qStoppedRetry": {
+    "message": "$P1$. Cliquez pour réactiver la traduction",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "qRetried": {
+    "message": "$P1$ ($P2$ nouvelles tentatives automatiques)",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "bgNoModel": {
+    "message": "Aucun modèle sélectionné. Choisissez-en un dans les paramètres de l'extension."
+  },
+  "bgOllamaStatus": {
+    "message": "Ollama a renvoyé $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "bgEmptyThink": {
+    "message": "Le modèle n'a renvoyé que son raisonnement, sans traduction"
+  },
+  "bgEmpty": {
+    "message": "Le modèle n'a rien renvoyé"
+  },
+  "bgCancelled": {
+    "message": "Annulé"
+  },
+  "bgTimeout": {
+    "message": "Délai de traduction dépassé ($P1$ s)",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "bgCannotRun": {
+    "message": "Impossible de traduire cette page (les pages internes ou protégées du navigateur ne sont pas prises en charge). Sur une page normale, rechargez et réessayez."
+  },
+  "bgNoResponse": {
+    "message": "Le script de la page ne répond pas. Rechargez la page et réessayez."
+  }
+}

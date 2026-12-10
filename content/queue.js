@@ -288,7 +288,7 @@
       finishItem(item, res.text);
     } else {
       const errCode = res ? res.error : 'NO_RESPONSE';
-      const errMsg = res ? res.message || res.error : '未知错误';
+      const errMsg = res ? res.message || res.error : chrome.i18n.getMessage('unknownError');
       const attempt = item.retries + 1;
       console.error(
         `[Ollama翻译] 翻译失败（第 ${attempt}/${MAX_RETRIES + 1} 次尝试）`,
@@ -307,13 +307,13 @@
           '常见原因：1) Ollama 未启动 2) OLLAMA_ORIGINS 未设置为 chrome-extension://* 3) 模型名无效。' +
           '最后错误：' + errMsg
         );
-        const message = `连续失败 ${state.consecutiveFailures} 次已自动停止（最后错误：${errMsg}）`;
+        const message = chrome.i18n.getMessage('qStopped', [String(state.consecutiveFailures), String(errMsg)]);
         // 本地立即停下（不等 background 回传关闭消息），已有译文保留
         state.enabled = false;
         clear();
         delete el.dataset.olQueued;
         // 队列已停，此处"重试"会重新开启整页翻译（见 makeRetry）
-        inject.markFailed(el, message + '。点击重新开启翻译', makeRetry(el));
+        inject.markFailed(el, chrome.i18n.getMessage('qStoppedRetry', [message]), makeRetry(el));
         safeSend({ type: 'QUEUE_ERROR', fatal: true, message });
         return;
       }
@@ -332,7 +332,7 @@
         reportStatus();
       } else {
         // 重试次数用尽：停止自动调用，仅保留手动重试按钮（点击后计数清零）
-        inject.markFailed(el, `${errMsg}（已自动重试 ${MAX_RETRIES} 次）`, makeRetry(el));
+        inject.markFailed(el, chrome.i18n.getMessage('qRetried', [String(errMsg), String(MAX_RETRIES)]), makeRetry(el));
       }
     }
   }

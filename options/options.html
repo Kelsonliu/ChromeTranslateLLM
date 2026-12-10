@@ -1,53 +1,53 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>Ollama 沉浸式翻译 · 设置</title>
+  <title data-i18n="optPageTitle">Ollama Web Translator · Settings</title>
   <link rel="stylesheet" href="options.css" />
 </head>
 <body>
   <div class="container">
-    <h1>🦙 Ollama 沉浸式翻译 · 设置</h1>
+    <h1>🦙 <span data-i18n="optPageTitle">Ollama Web Translator · Settings</span></h1>
 
     <section>
-      <h2>Ollama 服务</h2>
+      <h2 data-i18n="optSecService">Ollama service</h2>
 
       <div class="field">
-        <label for="ollamaUrl">服务地址</label>
+        <label for="ollamaUrl" data-i18n="optUrl">Server address</label>
         <div class="inline">
           <input type="text" id="ollamaUrl" placeholder="http://localhost:11434" />
-          <button id="testConn" class="secondary">测试连接</button>
+          <button id="testConn" class="secondary" data-i18n="optTestConn">Test connection</button>
         </div>
-        <p class="hint" id="connHint">保存非 localhost 地址时会请求相应站点的访问权限。</p>
+        <p class="hint" id="connHint" data-i18n="optConnHint"></p>
       </div>
 
       <div class="field">
-        <label for="model">模型</label>
+        <label for="model" data-i18n="labelModel">Model</label>
         <div class="inline">
           <select id="model">
-            <option value="">— 请先连接 Ollama —</option>
+            <option value="" data-i18n="optModelPlaceholder">— Connect to Ollama first —</option>
           </select>
-          <button id="refreshModels" class="secondary">刷新列表</button>
+          <button id="refreshModels" class="secondary" data-i18n="optRefreshModels">Refresh list</button>
         </div>
-        <p class="hint">推荐 qwen2.5:7b、gemma2:9b 等中英翻译友好的模型。</p>
+        <p class="hint" data-i18n="optModelHint"></p>
       </div>
 
       <div class="field">
-        <label for="testText">翻译测试</label>
+        <label for="testText" data-i18n="optTestLabel">Translation test</label>
         <div class="inline">
           <input type="text" id="testText" value="The quick brown fox jumps over the lazy dog." />
-          <button id="testTranslate" class="secondary">测试翻译</button>
+          <button id="testTranslate" class="secondary" data-i18n="optTestBtn">Test translation</button>
         </div>
-        <p class="hint">用当前表单里的配置（无需先保存）真实调用一次 /api/chat，验证模型可用；失败时输出诊断日志。</p>
+        <p class="hint" data-i18n="optTestHint"></p>
         <pre id="testLog" class="test-log hidden"></pre>
       </div>
     </section>
 
     <section>
-      <h2>翻译选项</h2>
+      <h2 data-i18n="optSecTranslation">Translation</h2>
 
       <div class="field">
-        <label for="targetLang">目标语言</label>
+        <label for="targetLang" data-i18n="optTargetLang">Target language</label>
         <select id="targetLang">
           <option value="简体中文">简体中文</option>
           <option value="繁體中文">繁體中文</option>
@@ -61,102 +61,92 @@
       </div>
 
       <div class="field">
-        <label for="temperature">温度 <span id="tempVal">0.1</span></label>
+        <label for="temperature"><span data-i18n="optTemperature">Temperature</span> <span id="tempVal">0.1</span></label>
         <input type="range" id="temperature" min="0" max="1" step="0.1" value="0.1" />
-        <p class="hint">翻译任务建议低随机性（0.1 ~ 0.4）。</p>
+        <p class="hint" data-i18n="optTempHint"></p>
       </div>
 
       <div class="field">
         <label>
           <input type="checkbox" id="enableThinking" />
-          允许模型思考（think 模式）
+          <span data-i18n="optThinking">Let the model think (think mode)</span>
         </label>
-        <p class="hint">
-          默认关闭。qwen3、deepseek-r1 等推理模型开启后会先输出一大段推理再给译文，
-          每段耗时翻数倍，翻译任务通常无需如此。关闭后若模型仍输出
-          <code>&lt;think&gt;</code> 内容，插件会自动过滤。
-        </p>
+        <p class="hint" data-i18n-html="optThinkingHintHtml"></p>
       </div>
 
       <div class="field">
-        <label>译文样式</label>
+        <label data-i18n="optStyle">Translation style</label>
         <div class="radio-group">
-          <label><input type="radio" name="style" value="muted" /> 浅色文字</label>
-          <label><input type="radio" name="style" value="border" /> 左侧竖线</label>
-          <label><input type="radio" name="style" value="underline" /> 淡色下划线</label>
+          <label><input type="radio" name="style" value="muted" /> <span data-i18n="optStyleMuted">Light text</span></label>
+          <label><input type="radio" name="style" value="border" /> <span data-i18n="optStyleBorder">Left border</span></label>
+          <label><input type="radio" name="style" value="underline" /> <span data-i18n="optStyleUnderline">Subtle underline</span></label>
         </div>
       </div>
     </section>
 
     <section>
-      <h2>翻译提示词（Prompt）</h2>
+      <h2 data-i18n="optSecPrompt">Translation prompt</h2>
 
       <div class="field">
         <label for="systemPrompt">System Prompt</label>
         <textarea id="systemPrompt" rows="14" spellcheck="false"></textarea>
-        <p class="hint">
-          发送给模型的系统提示词。<code>{{targetLang}}</code> 会被自动替换为上面选择的目标语言。<br />
-          可在此加入你自己的要求，例如固定术语表（<code>Transformer 一律译为「变换器」</code>）、
-          地区用语（<code>使用台湾繁体用语习惯</code>）、文体（<code>保持学术论文语气</code>）等。
-        </p>
+        <p class="hint" data-i18n-html="optPromptHintHtml"></p>
         <p class="hint" id="promptWarn"></p>
         <div class="inline" style="margin-top:8px">
-          <button id="resetPrompt" class="secondary">恢复默认提示词</button>
+          <button id="resetPrompt" class="secondary" data-i18n="optResetPrompt">Restore default prompt</button>
         </div>
       </div>
     </section>
 
     <section>
-      <h2>快捷键</h2>
+      <h2 data-i18n="optSecShortcut">Keyboard shortcut</h2>
       <div class="field">
-        <label>开关翻译快捷键：<b id="currentShortcut">Alt+T</b></label>
-        <p class="hint">
-          Chrome 出于安全限制，不允许扩展在自己的页面里修改快捷键，
-          需要在浏览器的快捷键管理页中设置。
-        </p>
-        <button id="openShortcuts" class="secondary">打开 Chrome 快捷键设置页</button>
-        <p class="hint">或手动在地址栏输入 <code>chrome://extensions/shortcuts</code>，找到「Ollama 沉浸式翻译」修改。</p>
+        <label><span data-i18n="optShortcutLabel">Toggle translation shortcut:</span> <b id="currentShortcut">Alt+T</b></label>
+        <p class="hint" data-i18n="optShortcutHint"></p>
+        <button id="openShortcuts" class="secondary" data-i18n="optOpenShortcuts">Open Chrome shortcuts page</button>
+        <p class="hint" data-i18n-html="optShortcutManualHtml"></p>
       </div>
     </section>
 
     <section>
-      <h2>站点过滤</h2>
+      <h2 data-i18n="optSecSites">Site filter</h2>
 
       <div class="field">
         <label>
           <input type="checkbox" id="useWhitelist" />
-          启用白名单模式（仅白名单站点可翻译）
+          <span data-i18n="optUseWhitelist">Allowlist mode</span>
         </label>
       </div>
 
       <div class="field">
-        <label for="whitelist">白名单（每行一个域名，如 example.com）</label>
+        <label for="whitelist" data-i18n="optWhitelist">Allowlist</label>
         <textarea id="whitelist" rows="4" placeholder="example.com&#10;news.ycombinator.com"></textarea>
       </div>
 
       <div class="field">
-        <label for="blacklist">黑名单（白名单模式关闭时生效）</label>
+        <label for="blacklist" data-i18n="optBlacklist">Blocklist</label>
         <textarea id="blacklist" rows="4" placeholder="mail.google.com&#10;github.com"></textarea>
       </div>
     </section>
 
     <section>
-      <h2>译文缓存</h2>
+      <h2 data-i18n="optSecCache">Translation cache</h2>
       <div class="field">
-        <p class="hint" id="cacheInfo">读取中…</p>
-        <p class="hint">缓存按「页面地址 + 原文 + 模型 / 目标语言 / 提示词」区分，修改这些设置后会自动使用新译文。</p>
+        <p class="hint" id="cacheInfo" data-i18n="optLoading">Loading…</p>
+        <p class="hint" data-i18n="optCacheHint"></p>
         <div class="inline" style="margin-top:8px">
-          <button id="clearCache" class="secondary">清除全部译文缓存</button>
+          <button id="clearCache" class="secondary" data-i18n="optClearCache">Clear all cached translations</button>
         </div>
       </div>
     </section>
 
     <div class="actions">
-      <button id="save" class="primary">保存设置</button>
+      <button id="save" class="primary" data-i18n="optSave">Save settings</button>
       <span id="saveHint" class="save-hint"></span>
     </div>
   </div>
 
+  <script src="../shared/i18n.js"></script>
   <script src="options.js"></script>
 </body>
 </html>

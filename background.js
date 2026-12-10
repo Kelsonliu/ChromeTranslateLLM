@@ -9,10 +9,13 @@
  *  3. 转发队列状态给 popup。
  */
 
+importScripts('shared/i18n.js');
+const { t } = self.ollamaI18n;
+
 const DEFAULT_SETTINGS = {
   ollamaUrl: 'http://localhost:11434',
   model: '',
-  targetLang: '简体中文',
+  targetLang: self.ollamaI18n.defaultTargetLang(), // 首次使用跟随浏览器界面语言
   // 翻译追求确定性：低温度减少同一原文多次翻译结果不一致、以及自由发挥
   temperature: 0.1,
   translationStyle: 'muted', // muted(浅色) | border(左侧竖线) | underline(淡下划线)
@@ -89,7 +92,7 @@ function pickOverrides(msg, sender) {
 async function fetchModels(overrides) {
   const settings = await getSettings(overrides);
   const res = await fetch(`${settings.ollamaUrl}/api/tags`, { method: 'GET' });
-  if (!res.ok) throw new Error(`Ollama 返回 ${res.status}`);
+  if (!res.ok) throw new Error(t('bgOllamaStatus', res.status));
   const data = await res.json();
   return (data.models || []).map((m) => m.name);
 }
@@ -243,7 +246,7 @@ function abortTab(tabId) {
 async function translate(payload, { tabId, overrides } = {}) {
   const settings = await getSettings(overrides);
   if (!settings.model) {
-    return { error: 'NO_MODEL', message: '尚未选择模型，请在插件设置中选择。' };
+    return { error: 'NO_MODEL', message: t('bgNoModel') };
   }
 
   const messages = buildMessages({
@@ -308,16 +311,16 @@ async function translate(payload, { tabId, overrides } = {}) {
         '[Ollama翻译] 模型返回为空' + (rawOut ? '（内容全为思考过程，已丢弃）' : '') + ':',
         JSON.stringify(data).slice(0, 300)
       );
-      return { error: 'EMPTY', message: rawOut ? '模型只输出了思考过程，未给出译文' : '模型返回为空' };
+      return { error: 'EMPTY', message: t(rawOut ? 'bgEmptyThink' : 'bgEmpty') };
     }
     return { text: out };
   } catch (e) {
     if (controller.signal.aborted) {
       // 用户关闭了翻译/关闭了标签页：属正常取消，不算失败
-      if (controller.signal.reason === 'cancel') return { error: 'ABORTED', message: '已取消' };
+      if (controller.signal.reason === 'cancel') return { error: 'ABORTED', message: t('bgCancelled') };
       const sec = REQUEST_TIMEOUT_MS / 1000;
       console.error(`[Ollama翻译] 请求超时(${sec}s): ${apiUrl} 模型: ${settings.model}`);
-      return { error: 'TIMEOUT', message: `翻译超时（${sec}s）` };
+      return { error: 'TIMEOUT', message: t('bgTimeout', sec) };
     }
     console.error(`[Ollama翻译] 网络错误: ${apiUrl}`, e, '\n  ⚠ 请确认 Ollama 服务已启动（ollama serve）');
     return { error: 'NETWORK', message: e.message };
@@ -376,7 +379,7 @@ async function setTabEnabled(tabId, enabled, opts = {}) {
       tabEnabled.set(tabId, false);
       await chrome.storage.session.set({ ['tabEnabled_' + tabId]: false });
       updateBadge(tabId, 0); // 清掉可能残留的队列徽标
-      return { ok: false, error: '无法在此页面运行翻译（浏览器内置页面/受保护页面不支持）。普通网页请刷新后重试。' };
+      return { ok: false, error: t('bgCannotRun') };
     }
   }
 
@@ -389,7 +392,7 @@ async function setTabEnabled(tabId, enabled, opts = {}) {
     await chrome.tabs.sendMessage(tabId, { type: 'SET_ENABLED', enabled, keepTranslations: !!opts.keepTranslations });
   } catch (e) {
     console.error(`[Ollama翻译] 向 tab ${tabId} 发送开关消息失败:`, e.message);
-    if (enabled) return { ok: false, error: '内容脚本无响应，请刷新页面后重试。' };
+    if (enabled) return { ok: false, error: t('bgNoResponse') };
   }
   updateBadge(tabId, enabled ? null : 0);
   return { ok: true };

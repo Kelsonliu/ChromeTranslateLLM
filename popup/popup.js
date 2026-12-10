@@ -9,6 +9,8 @@
   'use strict';
 
   const $ = (id) => document.getElementById(id);
+  const { t } = window.ollamaI18n;
+  window.ollamaI18n.apply();
   let currentTabId = null;
   let hasError = false; // 已显示错误提示时，轮询不覆盖它
 
@@ -29,11 +31,11 @@
   function renderCounts(page, enabled) {
     const pending = page ? page.pending || 0 : 0;
     const translated = page ? page.translated || 0 : 0;
-    $('pending').textContent = pending + ' 段';
-    $('translated').textContent = translated + ' 段';
+    $('pending').textContent = t('popupParagraphs', pending);
+    $('translated').textContent = t('popupParagraphs', translated);
     if (hasError) return;
     if (enabled && page && !pending && !translated) {
-      showStatus('info', '本页暂未发现需要翻译的内容（可能已是目标语言）。滚动或页面加载新内容后会自动继续。');
+      showStatus('info', esc(t('popupNothingFound')));
     } else {
       hideStatus();
     }
@@ -67,7 +69,7 @@
 
     // 设置里的模型名
     const settings = await chrome.runtime.sendMessage({ type: 'GET_SETTINGS' });
-    $('model').textContent = settings.model || '未选择';
+    $('model').textContent = settings.model || t('notSelected');
     $('model').title = settings.model || '';
 
     // 队列长度（直接问 content script，失败则问 background 的缓存值）
@@ -82,22 +84,17 @@
     if (!ping.ok) {
       showStatus(
         'error',
-        '<b>无法连接 Ollama</b>（' + esc(ping.error || '未知错误') + '）<br>' +
-          '请检查：<br>' +
-          '1. Ollama 服务是否已启动（<code>ollama serve</code>）<br>' +
-          '2. 是否已设置 <code>OLLAMA_ORIGINS="chrome-extension://*"</code> 并重启<br>' +
-          '3. 设置页中的服务地址是否正确'
+        t('popupCannotConnectHtml', esc(ping.error || t('unknownError')))
       );
     } else if (!settings.model) {
-      showStatus('error', '尚未选择模型，请先到<b>设置</b>页选择一个已安装的模型。');
+      showStatus('error', t('popupNoModelHtml'));
     } else {
       // 检查是否发生过熔断（连续失败自动停止）
       const qe = await chrome.runtime.sendMessage({ type: 'GET_QUEUE_ERROR', tabId: tab.id });
       if (qe && qe.message) {
         showStatus(
           'error',
-          '<b>翻译已自动停止</b><br>' + esc(qe.message) +
-            '<br>详细日志见页面控制台（F12）与扩展 Service Worker 控制台。重新打开开关可重试。'
+          t('popupStoppedHtml', esc(qe.message))
         );
       } else {
         hideStatus();
@@ -117,7 +114,7 @@
     if (e.target.checked && res && !res.ok) {
       // 开启失败（无法注入内容脚本等）：回弹开关并说明原因
       e.target.checked = false;
-      showStatus('error', '<b>无法开启翻译</b><br>' + esc(res.error || '未知错误'));
+      showStatus('error', t('popupCannotEnableHtml', esc(res.error || t('unknownError'))));
       return;
     }
     // 稍等 content script 生效后刷新队列数

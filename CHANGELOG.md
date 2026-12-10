@@ -5,6 +5,7 @@
 - 中文名统一为「Ollama 沉浸式翻译」，英文名定为「Ollama Web Translator」（短名 Ollama 翻译 / Ollama Translator）。
 - 新增 `_locales/en`、`_locales/zh_CN`，`manifest.json` 的 name / short_name / description / 工具栏标题 / 快捷键说明改为 `__MSG_*__`，`default_locale` 为 `en`：中文 Chrome 显示中文名，其他语言显示英文名。描述均 ≤132 字符，满足 Chrome 应用商店限制。
 - 弹窗、设置页标题改为新名称；README 中英文版更新标题与一句话介绍。
+- 界面多语言：弹窗、设置页、失败提示、诊断日志等全部文字改为 `chrome.i18n`，支持 en、zh_CN、zh_TW、ja、ko、es、fr、de，其他语言回落英文（`default_locale: en`）。新增 `shared/i18n.js`（`data-i18n` / `data-i18n-html` 属性 + `t()`）。首次使用时默认目标语言跟随浏览器界面语言（原来固定为简体中文，已保存过设置的用户不受影响）。内置翻译提示词与控制台调试日志仍为中文。
 - GitHub 首页优先显示英文：`README.md` 改为英文版，中文版改名为 `README.zh-CN.md`（原 `README.en.md` 移除）。
 
 ## [1.2.0] — 2026-12-01 翻译速度与质量
