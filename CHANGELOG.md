@@ -1,5 +1,10 @@
 # 变更日志（CHANGELOG）
 
+## [1.3.1] — 2026-12-22
+
+- **改名**：中文名「Ollama 沉浸式翻译」→「LLM 沉浸式翻译」，英文名「Ollama Web Translator」→「LLM Web Translator」（短名 LLM 翻译 / LLM Translator）。控制台日志前缀同步改为 `[LLM翻译]`。
+- 功能不变，仍调用本机 Ollama；内部标识（`ollama-trans-*` 样式类、缓存 key 前缀等）保持不变，已有设置和缓存继续有效。
+
 ## [1.3.0] — 2026-12-22
 
 - **修复 HTTP 403**：Ollama 开机自启时可能拿不到 `OLLAMA_ORIGINS`，于是拒绝带 `Origin: chrome-extension://…` 的 POST 请求，需手动重启 Ollama 才恢复。扩展的 GET 请求不带 `Origin`，所以「测试连接」正常、翻译却失败。现在用 `declarativeNetRequest` 去掉本扩展请求的 `Origin` 头，不再依赖该变量（新增权限 `declarativeNetRequestWithHostAccess`）。

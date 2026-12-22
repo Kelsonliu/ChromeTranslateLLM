@@ -291,7 +291,7 @@
       const errMsg = res ? res.message || res.error : '未知错误';
       const attempt = item.retries + 1;
       console.error(
-        `[Ollama翻译] 翻译失败（第 ${attempt}/${MAX_RETRIES + 1} 次尝试）`,
+        `[LLM翻译] 翻译失败（第 ${attempt}/${MAX_RETRIES + 1} 次尝试）`,
         '\n  错误码:', errCode,
         '\n  详情:', errMsg,
         '\n  原文:', text.slice(0, 120) + (text.length > 120 ? '…' : ''),
@@ -303,7 +303,7 @@
       state.consecutiveFailures++;
       if (state.consecutiveFailures >= FAILURE_CIRCUIT_LIMIT) {
         console.error(
-          `[Ollama翻译] 连续失败 ${state.consecutiveFailures} 次，已停止本页翻译。` +
+          `[LLM翻译] 连续失败 ${state.consecutiveFailures} 次，已停止本页翻译。` +
           '常见原因：1) Ollama 未启动 2) 请求被拒绝（403） 3) 模型名无效。' +
           '最后错误：' + errMsg
         );
@@ -351,7 +351,7 @@
     if (!el.isConnected) { delete el.dataset.olQueued; return; }
     if (el.dataset.olTranslated) { delete el.dataset.olQueued; return; }
     if (norm(el.textContent) !== norm(rawText)) {
-      console.warn('[Ollama翻译] 元素内容在翻译期间已变化，丢弃该译文以免错位:', el);
+      console.warn('[LLM翻译] 元素内容在翻译期间已变化，丢弃该译文以免错位:', el);
       delete el.dataset.olQueued;
       delete el.dataset.olSkip; // 允许后续重新收集新内容
       return;
