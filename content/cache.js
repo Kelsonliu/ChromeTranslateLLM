@@ -76,7 +76,7 @@
       if (writes++ % EVICT_EVERY === 0) maybeEvict(false);
     } catch (e) {
       // 多半是配额写满：立即做一次更激进的清理
-      console.info('[Ollama翻译] 译文缓存写入失败，尝试清理旧缓存:', e && e.message);
+      console.info('[LLM翻译] 译文缓存写入失败，尝试清理旧缓存:', e && e.message);
       maybeEvict(true);
     }
   }

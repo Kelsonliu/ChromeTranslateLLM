@@ -206,7 +206,7 @@
     logEl.appendChild(line);
     logEl.scrollTop = logEl.scrollHeight;
     // 同步输出到控制台，便于复制完整信息
-    (cls === 'err' ? console.error : console.log)('[Ollama翻译·测试] ' + text);
+    (cls === 'err' ? console.error : console.log)('[LLM翻译·测试] ' + text);
   }
 
   /** 按错误码给出具体排查建议 */

@@ -1,12 +1,14 @@
-# Ollama Web Translator (Chrome Extension)
+# LLM Web Translator (Chrome Extension)
 
 **English** | [简体中文](README.zh-CN.md)
 
-> Chinese name: **Ollama 沉浸式翻译**
+> Chinese name: **LLM 沉浸式翻译**
 
-**A Chrome extension that translates web pages with the LLMs running in your local Ollama.** No cloud API key needed, and you choose the model and the prompt.
+**Translate web pages with local LLMs running in Ollama, without disturbing the original page.**
 
-A progressive web page translator powered by a local Ollama LLM. It translates what you scroll to: translations are inserted below the original text as a bilingual view, the page layout stays intact, and your data never leaves your machine.
+- **Local LLMs through Ollama**: translation runs on models in your own Ollama. No cloud API key, and page text is sent only to the Ollama address you configure. You choose the model and the prompt.
+- **The original page stays as it is**: each translation is inserted below its source paragraph as a bilingual view. The original text, links, formatting and layout are kept, and turning translation off removes the translations.
+- **Translates as you scroll**: the paragraphs you are reading are translated first, so you don't wait for the whole page.
 
 ## Features
 
@@ -81,7 +83,7 @@ Dedicated translation models (such as Hunyuan-MT-7B) give high quality but use t
 | Popup says it can't connect to Ollama | Is `ollama serve` running? Does `curl http://localhost:11434/api/tags` respond? |
 | HTTP 403 | Reload the extension at `chrome://extensions` (1.3.0 or later is required); if there is a reverse proxy in front of Ollama, check its access rules |
 | Icon shows a red `!` and translation stopped | Repeated failures tripped the safeguard. Open the popup to see why; after fixing it, click "Failed · Retry" on the page or toggle translation again |
-| Nothing gets translated | The popup shows "0 paragraphs translated" with a hint; the page's F12 console has `[Ollama翻译]` skip statistics (for example "already in target language") |
+| Nothing gets translated | The popup shows "0 paragraphs translated" with a hint; the page's F12 console has `[LLM翻译]` skip statistics (for example "already in target language") |
 | First translation times out | On a cold start the model must load into memory, and each paragraph times out at 60s. The extension asks Ollama to keep the model loaded for 30 minutes, so it is fast after that |
 | Translation is slow | Use a smaller model or an MoE model (such as `qwen3:30b-a3b-instruct-2507`); make sure "Allow model thinking" is off; the extension limits concurrency to 2, so set `OLLAMA_NUM_PARALLEL=2` to let Ollama actually run them in parallel |
 | Reasoning text shows up in translations | The extension filters `<think>` content automatically; if it still appears, upgrade Ollama to 0.9+ for `think` parameter support |
@@ -110,6 +112,10 @@ Dedicated translation models (such as Hunyuan-MT-7B) give high quality but use t
 ```
 
 ## Changelog
+
+### 1.3.1
+
+- Renamed to **LLM Web Translator** (Chinese: LLM 沉浸式翻译); the extension still uses your local Ollama
 
 ### 1.3.0
 

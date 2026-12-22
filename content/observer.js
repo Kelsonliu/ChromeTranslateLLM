@@ -86,16 +86,16 @@
     let stats = {};
     let count = observeBlocks(root, stats);
     if (!count && root !== document.body) {
-      console.info('[Ollama翻译] 正文容器内未找到可翻译段落，回退到整个页面重新收集。原容器:', root);
+      console.info('[LLM翻译] 正文容器内未找到可翻译段落，回退到整个页面重新收集。原容器:', root);
       root = document.body;
       stats = {}; // 只统计最终这次扫描，避免同一元素被计两次
       count = observeBlocks(root, stats);
     }
-    console.log(`[Ollama翻译] 收集到 ${count} 个可翻译段落（进入视口后开始翻译）`);
+    console.log(`[LLM翻译] 收集到 ${count} 个可翻译段落（进入视口后开始翻译）`);
     if (!count) {
       const n = (k) => stats[k] || 0;
       console.info(
-        '[Ollama翻译] 暂未找到可翻译内容（页面后续动态加载的内容仍会自动收集）。跳过统计：' +
+        '[LLM翻译] 暂未找到可翻译内容（页面后续动态加载的内容仍会自动收集）。跳过统计：' +
         `已是目标语言 ${n('sameLang')}，文本过短/为空 ${n('short')}，` +
         `不可见 ${n('hidden')}，位于导航/侧栏/页脚等区域 ${n('region')}，此前已标记跳过 ${n('marked')}。` +
         '若均为 0，内容可能在 iframe/Shadow DOM 内（暂不支持）。'

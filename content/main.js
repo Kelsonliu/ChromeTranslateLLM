@@ -52,24 +52,24 @@
       settings = await chrome.runtime.sendMessage({ type: 'GET_SETTINGS' });
     } catch (e) {
       active = false;
-      console.info('[Ollama翻译] 读取设置失败（扩展可能刚重新加载，刷新页面即可）:', e && e.message);
+      console.info('[LLM翻译] 读取设置失败（扩展可能刚重新加载，刷新页面即可）:', e && e.message);
       return;
     }
     if (token !== enableToken) return; // 等待期间已被关闭
     if (!settings) { active = false; return; }
     if (!siteAllowed(settings)) {
       active = false;
-      console.info(`[Ollama翻译] 当前站点 ${location.hostname} 被${settings.useWhitelist ? '白名单模式排除' : '黑名单屏蔽'}，不翻译`);
+      console.info(`[LLM翻译] 当前站点 ${location.hostname} 被${settings.useWhitelist ? '白名单模式排除' : '黑名单屏蔽'}，不翻译`);
       return;
     }
-    console.log(`[Ollama翻译] 已启用  模型: ${settings.model || '（未选择！）'}  目标语言: ${settings.targetLang}`);
+    console.log(`[LLM翻译] 已启用  模型: ${settings.model || '（未选择！）'}  目标语言: ${settings.targetLang}`);
     T.queue.setSettings(settings);
     T.queue.setEnabled(true);
 
     // ① 先分析页面结构，拿到正文容器与标题清单
     const struct = T.readability.analyzeStructure(settings.targetLang);
     console.log(
-      `[Ollama翻译] 页面结构: ${struct.pageType}` +
+      `[LLM翻译] 页面结构: ${struct.pageType}` +
       `（article 数 ${struct.articleCount}）  正文容器:`, struct.container,
       `\n  发现 ${struct.headings.length} 个待译标题`
     );
@@ -91,7 +91,7 @@
       T.queue.enqueue(near.map((el, i) => ({ el, priority: i === 0 ? -1 : 0 })));
     }
     if (far.length) T.observer.observeElements(far, 1);
-    console.log(`[Ollama翻译] 标题共 ${struct.headings.length} 个：${near.length} 个抢先翻译，${far.length} 个待滚动到时翻译`);
+    console.log(`[LLM翻译] 标题共 ${struct.headings.length} 个：${near.length} 个抢先翻译，${far.length} 个待滚动到时翻译`);
   }
 
   /** @param {boolean} [keepTranslations] 保留已有译文（熔断自动停止时） */
@@ -119,7 +119,7 @@
     settings = { ...prev, ...(changes.settings.newValue || {}) };
 
     if (!siteAllowed(settings)) {
-      console.info(`[Ollama翻译] 设置变更：当前站点 ${location.hostname} 已被排除，关闭翻译`);
+      console.info(`[LLM翻译] 设置变更：当前站点 ${location.hostname} 已被排除，关闭翻译`);
       safeSend({ type: 'SET_TAB_STATE', enabled: false });
       return;
     }

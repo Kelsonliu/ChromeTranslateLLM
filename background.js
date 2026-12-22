@@ -113,7 +113,7 @@ function ensureOriginRule() {
       })
       .catch((e) => {
         originRuleReady = null; // 下次请求再试；本次照常发送
-        console.warn('[Ollama翻译] 注册 Origin 规则失败，将依赖 OLLAMA_ORIGINS:', e.message);
+        console.warn('[LLM翻译] 注册 Origin 规则失败，将依赖 OLLAMA_ORIGINS:', e.message);
       });
   }
   return originRuleReady;
@@ -317,7 +317,7 @@ async function translate(payload, { tabId, overrides } = {}) {
     if (!res.ok && !thinkParamUnsupported) {
       const peek = await res.clone().text().catch(() => '');
       if (/think/i.test(peek)) {
-        console.warn('[Ollama翻译] 当前 Ollama/模型不接受 think 参数，改为不发送该字段:', peek.slice(0, 160));
+        console.warn('[LLM翻译] 当前 Ollama/模型不接受 think 参数，改为不发送该字段:', peek.slice(0, 160));
         thinkParamUnsupported = true;
         res = await post();
       }
@@ -326,7 +326,7 @@ async function translate(payload, { tabId, overrides } = {}) {
     if (!res.ok) {
       const body = await res.text().catch(() => '');
       console.error(
-        `[Ollama翻译] API 请求失败: ${apiUrl}`,
+        `[LLM翻译] API 请求失败: ${apiUrl}`,
         `\n  状态码: ${res.status}`,
         `\n  模型: ${settings.model}`,
         `\n  响应体: ${body.slice(0, 300)}`,
@@ -341,11 +341,11 @@ async function translate(payload, { tabId, overrides } = {}) {
     const out = stripWrapper(stripThinking(rawOut));
     if (data.done_reason === 'length') {
       // 触达 num_predict 上限：多半是模型失控重复，译文可能不完整
-      console.warn('[Ollama翻译] 输出达到长度上限，译文可能被截断。原文长度:', srcLen);
+      console.warn('[LLM翻译] 输出达到长度上限，译文可能被截断。原文长度:', srcLen);
     }
     if (!out) {
       console.error(
-        '[Ollama翻译] 模型返回为空' + (rawOut ? '（内容全为思考过程，已丢弃）' : '') + ':',
+        '[LLM翻译] 模型返回为空' + (rawOut ? '（内容全为思考过程，已丢弃）' : '') + ':',
         JSON.stringify(data).slice(0, 300)
       );
       return { error: 'EMPTY', message: rawOut ? '模型只输出了思考过程，未给出译文' : '模型返回为空' };
@@ -356,10 +356,10 @@ async function translate(payload, { tabId, overrides } = {}) {
       // 用户关闭了翻译/关闭了标签页：属正常取消，不算失败
       if (controller.signal.reason === 'cancel') return { error: 'ABORTED', message: '已取消' };
       const sec = REQUEST_TIMEOUT_MS / 1000;
-      console.error(`[Ollama翻译] 请求超时(${sec}s): ${apiUrl} 模型: ${settings.model}`);
+      console.error(`[LLM翻译] 请求超时(${sec}s): ${apiUrl} 模型: ${settings.model}`);
       return { error: 'TIMEOUT', message: `翻译超时（${sec}s）` };
     }
-    console.error(`[Ollama翻译] 网络错误: ${apiUrl}`, e, '\n  ⚠ 请确认 Ollama 服务已启动（ollama serve）');
+    console.error(`[LLM翻译] 网络错误: ${apiUrl}`, e, '\n  ⚠ 请确认 Ollama 服务已启动（ollama serve）');
     return { error: 'NETWORK', message: e.message };
   } finally {
     clearTimeout(timer);
@@ -395,7 +395,7 @@ async function ensureContentScript(tabId) {
   } catch {
     /* 未注入或已失效，走手动注入 */
   }
-  console.log(`[Ollama翻译] tab ${tabId} 无内容脚本，手动注入`);
+  console.log(`[LLM翻译] tab ${tabId} 无内容脚本，手动注入`);
   await chrome.scripting.insertCSS({ target: { tabId }, files: ['content/styles.css'] });
   await chrome.scripting.executeScript({ target: { tabId }, files: CONTENT_FILES });
 }
@@ -412,7 +412,7 @@ async function setTabEnabled(tabId, enabled, opts = {}) {
       await ensureContentScript(tabId);
     } catch (e) {
       // chrome:// 页、Web Store、PDF 查看器等无法注入
-      console.error(`[Ollama翻译] 无法在 tab ${tabId} 注入内容脚本:`, e.message);
+      console.error(`[LLM翻译] 无法在 tab ${tabId} 注入内容脚本:`, e.message);
       tabEnabled.set(tabId, false);
       await chrome.storage.session.set({ ['tabEnabled_' + tabId]: false });
       updateBadge(tabId, 0); // 清掉可能残留的队列徽标
@@ -428,7 +428,7 @@ async function setTabEnabled(tabId, enabled, opts = {}) {
   try {
     await chrome.tabs.sendMessage(tabId, { type: 'SET_ENABLED', enabled, keepTranslations: !!opts.keepTranslations });
   } catch (e) {
-    console.error(`[Ollama翻译] 向 tab ${tabId} 发送开关消息失败:`, e.message);
+    console.error(`[LLM翻译] 向 tab ${tabId} 发送开关消息失败:`, e.message);
     if (enabled) return { ok: false, error: '内容脚本无响应，请刷新页面后重试。' };
   }
   updateBadge(tabId, enabled ? null : 0);
