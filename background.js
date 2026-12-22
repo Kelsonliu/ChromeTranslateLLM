@@ -2,9 +2,9 @@
  * background.js — MV3 Service Worker
  *
  * 职责：
- *  1. 所有对 Ollama 的 HTTP 请求都在这里发起（service worker 的请求源是
- *     chrome-extension://<id>，Ollama 端设置 OLLAMA_ORIGINS="chrome-extension://*"
- *     即可放行，content script 直接 fetch 会命中页面自身的 CSP/CORS 限制）。
+ *  1. 所有对 Ollama 的 HTTP 请求都在这里发起（content script 直接 fetch 会命中
+ *     页面自身的 CSP/CORS 限制）。请求发出前会去掉 Origin 头，因此不依赖
+ *     Ollama 端的 OLLAMA_ORIGINS 配置（见 ensureOriginRule）。
  *  2. 维护每个 tab 的翻译开关状态（popup / 快捷键共用）。
  *  3. 转发队列状态给 popup。
  */
@@ -13,8 +13,6 @@ const DEFAULT_SETTINGS = {
   ollamaUrl: 'http://localhost:11434',
   model: '',
   targetLang: '简体中文',
-  // 翻译追求确定性：低温度减少同一原文多次翻译结果不一致、以及自由发挥
-  temperature: 0.1,
   translationStyle: 'muted', // muted(浅色) | border(左侧竖线) | underline(淡下划线)
   blacklist: [],   // 站点黑名单（hostname 数组）
   whitelist: [],   // 非空时启用白名单模式
@@ -43,6 +41,9 @@ const PREDICT_MAX = 2048;
 // 内置提示词与消息结构的版本号。修改 DEFAULT_SYSTEM_PROMPT / FEW_SHOT / buildMessages
 // 时递增，内容脚本把它并入缓存 key，旧提示词产出的译文不再命中
 const PROMPT_VERSION = 2;
+// 固定为 0：译文最稳定。调高只会让措辞更随机，不提升质量，也不影响速度。
+// 不读取 settings，因此旧版本存下的 temperature 会被忽略
+const TEMPERATURE = 0;
 
 // 部分 Ollama 版本 / 非推理模型对 think 参数直接报错，探测到一次后本次
 // service worker 生命周期内不再发送该字段（见 translate 的降级重试）
@@ -75,7 +76,7 @@ function isExtensionPage(sender) {
 /** 从消息中提取允许的覆盖字段 */
 function pickOverrides(msg, sender) {
   if (!isExtensionPage(sender) || !msg.overrides) return undefined;
-  const allow = ['ollamaUrl', 'model', 'targetLang', 'temperature', 'enableThinking', 'systemPrompt'];
+  const allow = ['ollamaUrl', 'model', 'targetLang', 'enableThinking', 'systemPrompt'];
   const out = {};
   for (const k of allow) if (msg.overrides[k] !== undefined) out[k] = msg.overrides[k];
   return out;
@@ -85,10 +86,49 @@ function pickOverrides(msg, sender) {
 // Ollama API
 // ---------------------------------------------------------------------------
 
+// Ollama 会以 403 拒绝不在 OLLAMA_ORIGINS 里的来源，而该变量在 macOS 开机自启时
+// 可能来不及生效。不带 Origin 头的请求不做来源检查，所以直接把它去掉。
+// initiatorDomains 限定只作用于本扩展自己发起的请求，不影响任何网页。
+const ORIGIN_RULE_ID = 1;
+let originRuleReady = null;
+
+function ensureOriginRule() {
+  if (!originRuleReady) {
+    originRuleReady = chrome.declarativeNetRequest
+      .updateDynamicRules({
+        removeRuleIds: [ORIGIN_RULE_ID],
+        addRules: [
+          {
+            id: ORIGIN_RULE_ID,
+            action: {
+              type: 'modifyHeaders',
+              requestHeaders: [{ header: 'origin', operation: 'remove' }],
+            },
+            condition: {
+              initiatorDomains: [chrome.runtime.id],
+              resourceTypes: ['xmlhttprequest'],
+            },
+          },
+        ],
+      })
+      .catch((e) => {
+        originRuleReady = null; // 下次请求再试；本次照常发送
+        console.warn('[Ollama翻译] 注册 Origin 规则失败，将依赖 OLLAMA_ORIGINS:', e.message);
+      });
+  }
+  return originRuleReady;
+}
+
+/** 所有 Ollama 请求的统一入口：确保规则已生效后再发送 */
+async function ollamaFetch(url, init) {
+  await ensureOriginRule();
+  return fetch(url, init);
+}
+
 /** 拉取本地已安装模型列表（options 页下拉框用） */
 async function fetchModels(overrides) {
   const settings = await getSettings(overrides);
-  const res = await fetch(`${settings.ollamaUrl}/api/tags`, { method: 'GET' });
+  const res = await ollamaFetch(`${settings.ollamaUrl}/api/tags`, { method: 'GET' });
   if (!res.ok) throw new Error(`Ollama 返回 ${res.status}`);
   const data = await res.json();
   return (data.models || []).map((m) => m.name);
@@ -98,8 +138,8 @@ async function fetchModels(overrides) {
 async function pingOllama(overrides) {
   const settings = await getSettings(overrides);
   try {
-    const res = await fetch(`${settings.ollamaUrl}/api/tags`, { method: 'GET' });
-    if (!res.ok) return { ok: false, error: `HTTP ${res.status}` };
+    const res = await ollamaFetch(`${settings.ollamaUrl}/api/tags`, { method: 'GET' });
+    if (!res.ok) return { ok: false, status: res.status, error: `HTTP ${res.status}` };
     return { ok: true };
   } catch (e) {
     return { ok: false, error: e.message };
@@ -207,7 +247,7 @@ function stripThinking(raw) {
 
 /** 组装 /api/chat 请求体 */
 function buildRequestBody(settings, messages, srcLen) {
-  const options = { temperature: settings.temperature, num_ctx: NUM_CTX };
+  const options = { temperature: TEMPERATURE, num_ctx: NUM_CTX };
   // 思考内容也计入输出 token，无法按原文长度估算：开启思考、或 Ollama 不接受
   // think 参数（模型可能照常思考）时不设上限，以免译文还没出来就被截断
   if (!settings.enableThinking && !thinkParamUnsupported) {
@@ -262,7 +302,7 @@ async function translate(payload, { tabId, overrides } = {}) {
   const apiUrl = `${settings.ollamaUrl}/api/chat`;
 
   const post = () =>
-    fetch(apiUrl, {
+    ollamaFetch(apiUrl, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       signal: controller.signal,
@@ -290,7 +330,7 @@ async function translate(payload, { tabId, overrides } = {}) {
         `\n  状态码: ${res.status}`,
         `\n  模型: ${settings.model}`,
         `\n  响应体: ${body.slice(0, 300)}`,
-        res.status === 403 ? '\n  ⚠ 403 通常是 OLLAMA_ORIGINS 未设置为 chrome-extension://*，设置后需重启 Ollama' : ''
+        res.status === 403 ? '\n  ⚠ 403 表示请求来源被拒绝：请在 chrome://extensions 重新加载本扩展；若服务前有反向代理，请检查其访问控制' : ''
       );
       return { error: 'HTTP_' + res.status, message: body.slice(0, 200) || ('HTTP ' + res.status) };
     }
@@ -492,7 +532,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   }
 });
 
-// 快捷键：Alt+T 切换当前 tab 翻译
+// 快捷键（默认 Alt+1，Mac 上即 Option+1）：切换当前 tab 翻译
 chrome.commands.onCommand.addListener(async (command) => {
   if (command !== 'toggle-translation') return;
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });

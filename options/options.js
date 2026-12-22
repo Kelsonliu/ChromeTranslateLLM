@@ -14,7 +14,6 @@
     ollamaUrl: 'http://localhost:11434',
     model: '',
     targetLang: '简体中文',
-    temperature: 0.1,
     translationStyle: 'muted',
     blacklist: [],
     whitelist: [],
@@ -33,8 +32,6 @@
   function fillForm(s) {
     $('ollamaUrl').value = s.ollamaUrl;
     $('targetLang').value = s.targetLang;
-    $('temperature').value = s.temperature;
-    $('tempVal').textContent = s.temperature;
     $('enableThinking').checked = !!s.enableThinking;
     $('useWhitelist').checked = s.useWhitelist;
     $('whitelist').value = (s.whitelist || []).join('\n');
@@ -125,7 +122,8 @@
   async function ensureHostPermission(urlStr) {
     let url;
     try { url = new URL(urlStr); } catch { throw new Error('服务地址格式不正确'); }
-    if (['localhost', '127.0.0.1'].includes(url.hostname)) return true;
+    // manifest 已授权本机 http 的所有端口；其余地址（含 https）需动态申请
+    if (url.protocol === 'http:' && ['localhost', '127.0.0.1'].includes(url.hostname)) return true;
     const originPattern = `${url.protocol}//${url.hostname}${url.port ? ':' + url.port : ''}/*`;
     const granted = await chrome.permissions.request({ origins: [originPattern] });
     if (!granted) throw new Error('未授予该地址的访问权限，无法调用远程 Ollama');
@@ -154,7 +152,6 @@
       model: $('model').value,
       targetLang: $('targetLang').value,
       systemPrompt: promptVal === defaultPrompt.trim() ? '' : promptVal,
-      temperature: parseFloat($('temperature').value),
       enableThinking: $('enableThinking').checked,
       translationStyle: (document.querySelector('input[name="style"]:checked') || {}).value || 'muted',
       useWhitelist: $('useWhitelist').checked,
@@ -190,7 +187,8 @@
     } else {
       hintEl.className = 'hint error';
       hintEl.textContent =
-        '✗ 连接失败：' + res.error + '。请确认已运行 ollama serve，且已设置 OLLAMA_ORIGINS。';
+        '✗ 连接失败：' + res.error +
+          (res.status === 403 ? '。请在 chrome://extensions 重新加载本扩展。' : '。请确认 Ollama 已启动且地址正确。');
     }
   }
 
@@ -218,10 +216,9 @@
       return '原因分析：尚未选择模型。请在上方下拉框选择后重试。';
     }
     if (c === 'HTTP_403') {
-      return '原因分析：Ollama 拒绝了扩展的请求（403）。这几乎总是 OLLAMA_ORIGINS 未配置：\n' +
-        '  1. macOS App 版：终端执行 launchctl setenv OLLAMA_ORIGINS "chrome-extension://*"\n' +
-        '  2. 然后完全退出并重启 Ollama（菜单栏图标 → Quit Ollama）\n' +
-        '  3. 命令行版：OLLAMA_ORIGINS="chrome-extension://*" ollama serve';
+      return '原因分析：Ollama 拒绝了扩展的请求（403）。\n' +
+        '  1. 在 chrome://extensions 重新加载本扩展\n' +
+        '  2. 若服务前有反向代理，检查其访问控制';
     }
     if (c === 'HTTP_404') {
       return '原因分析：接口或模型不存在（404）。\n' +
@@ -275,7 +272,6 @@
       const promptVal = $('systemPrompt').value.trim();
       const overrides = {
         ollamaUrl: url, model, targetLang,
-        temperature: parseFloat($('temperature').value),
         enableThinking: $('enableThinking').checked,
         systemPrompt: promptVal === defaultPrompt.trim() ? '' : promptVal,
       };
@@ -285,8 +281,8 @@
       testLog('① 检查服务连通性 (/api/tags) …');
       const ping = await chrome.runtime.sendMessage({ type: 'PING_OLLAMA', overrides });
       if (!ping.ok) {
-        testLog(`✗ 服务不可达: ${ping.error}`, 'err');
-        testLog(analyzeError('NETWORK', ping.error), 'err');
+        testLog(`✗ ${ping.status ? '服务返回错误' : '服务不可达'}: ${ping.error}`, 'err');
+        testLog(analyzeError(ping.status ? 'HTTP_' + ping.status : 'NETWORK', ping.error), 'err');
         return;
       }
       testLog('✓ 服务可达', 'ok');
@@ -351,9 +347,6 @@
 
   // --- 事件绑定 ---
   $('clearCache').addEventListener('click', clearCache);
-  $('temperature').addEventListener('input', (e) => {
-    $('tempVal').textContent = e.target.value;
-  });
   $('testConn').addEventListener('click', testConnection);
   $('testTranslate').addEventListener('click', testTranslate);
   // Chrome 不允许扩展页面直接改快捷键，只能跳转到浏览器的快捷键管理页
