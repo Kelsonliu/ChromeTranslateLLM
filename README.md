@@ -20,34 +20,17 @@ A progressive web page translator powered by a local Ollama LLM. It translates w
 - **Dynamic content**: `MutationObserver` only scans newly added nodes incrementally, so infinite-scroll feeds stay smooth
 - **Settings apply instantly**: after you save, pages with translation turned on switch style, model and target language right away, without reopening
 - **Robust failure handling**: failed paragraphs retry with exponential backoff; repeated failures stop translation automatically (existing translations are kept and the badge shows a red `!`); turning translation off aborts in-flight requests immediately
-- **Keyboard shortcut**: `Alt+T` toggles translation (change it at `chrome://extensions/shortcuts`)
+- **Keyboard shortcut**: `Option+1` (`Alt+1` on Windows/Linux) toggles translation (change it at `chrome://extensions/shortcuts`)
 - **Click a translation**: collapse or expand that paragraph's translation; click a failed paragraph to retry
 
 ## Installation
 
 ### 1. Configure Ollama
 
-The extension sends requests from its own process, so the request origin is `chrome-extension://<id>`. Ollama has to allow it:
+Just start Ollama. You do not need to set `OLLAMA_ORIGINS`.
 
-**macOS (Ollama.app started by launchd):**
-```bash
-launchctl setenv OLLAMA_ORIGINS "chrome-extension://*"
-```
-Then quit and reopen Ollama.app.
-
-**macOS/Linux (started from the command line):**
-```bash
-OLLAMA_ORIGINS="chrome-extension://*" ollama serve
-```
-
-**Make it permanent (zsh):**
-```bash
-echo 'export OLLAMA_ORIGINS="chrome-extension://*"' >> ~/.zshrc
-```
-
-**Windows:** create a system environment variable `OLLAMA_ORIGINS` with the value `chrome-extension://*`, then restart Ollama.
-
-> Without this variable, Ollama rejects requests from the extension with 403.
+> The extension removes the `Origin` header from its own requests to Ollama (via `declarativeNetRequest`, limited to requests made by this extension), so Ollama's origin check no longer rejects them with 403.
+> If you set `OLLAMA_ORIGINS="*"` for this extension before and nothing else needs it, consider removing it: it lets any web page call your local Ollama.
 
 ### 2. Install a model
 
@@ -86,7 +69,7 @@ Dedicated translation models (such as Hunyuan-MT-7B) give high quality but use t
 
 ## Usage
 
-- Open any foreign-language page → click the extension icon → turn on "Translate this page" (or press `Alt+T`)
+- Open any foreign-language page → click the extension icon → turn on "Translate this page" (or press `Option+1` / `Alt+1`)
 - Translations appear paragraph by paragraph, starting from the main content; scrolling down continues translating
 - Click a translation to hide or show it
 - Paragraphs that fail show a "Failed · Retry" button
@@ -96,12 +79,11 @@ Dedicated translation models (such as Hunyuan-MT-7B) give high quality but use t
 | Symptom | What to check |
 |---------|---------------|
 | Popup says it can't connect to Ollama | Is `ollama serve` running? Does `curl http://localhost:11434/api/tags` respond? |
-| Connection works but translation keeps failing | Most likely `OLLAMA_ORIGINS` is not in effect. Set it again as above and **restart Ollama** |
+| HTTP 403 | Reload the extension at `chrome://extensions` (1.3.0 or later is required); if there is a reverse proxy in front of Ollama, check its access rules |
 | Icon shows a red `!` and translation stopped | Repeated failures tripped the safeguard. Open the popup to see why; after fixing it, click "Failed · Retry" on the page or toggle translation again |
 | Nothing gets translated | The popup shows "0 paragraphs translated" with a hint; the page's F12 console has `[Ollama翻译]` skip statistics (for example "already in target language") |
 | First translation times out | On a cold start the model must load into memory, and each paragraph times out at 60s. The extension asks Ollama to keep the model loaded for 30 minutes, so it is fast after that |
 | Translation is slow | Use a smaller model or an MoE model (such as `qwen3:30b-a3b-instruct-2507`); make sure "Allow model thinking" is off; the extension limits concurrency to 2, so set `OLLAMA_NUM_PARALLEL=2` to let Ollama actually run them in parallel |
-| Temperature is still 0.3 after upgrading | Since 1.2.0 the default temperature is 0.1, but saved settings are not overwritten; change it to 0.1 on the options page |
 | Reasoning text shows up in translations | The extension filters `<think>` content automatically; if it still appears, upgrade Ollama to 0.9+ for `think` parameter support |
 | I don't want a site translated | Add its domain to the blocklist on the options page, or use allowlist mode |
 | I want fixed terminology / a different style | Edit the system prompt under "Translation prompt" on the options page; if you break it, click "Restore default prompt" |
@@ -122,12 +104,19 @@ Dedicated translation models (such as Hunyuan-MT-7B) give high quality but use t
 │   ├── inject.js          # Translation injection, loading, failure/retry markers
 │   └── styles.css         # High-specificity .ollama-trans-* styles
 ├── popup/                 # Toolbar popup: toggle, model, queue count, health check
-├── options/               # Options page: address/model/language/temperature/style/block and allow lists
+├── options/               # Options page: address/model/language/style/block and allow lists
 ├── _locales/              # localized extension name/description (en, zh_CN)
 └── icons/
 ```
 
 ## Changelog
+
+### 1.3.0
+
+- Fix: translation failed with HTTP 403 when Ollama started without `OLLAMA_ORIGINS` (common when it launches at macOS login); the extension no longer depends on that variable
+- Fix: Ollama on a local port other than 11434 now works
+- Change: the temperature option is gone; requests always use temperature 0
+- Change: the default shortcut is now `Option+1` (`Alt+1` on Windows/Linux); the popup shows the shortcut that is actually bound
 
 ### 1.2.0
 

@@ -55,7 +55,6 @@ input[type="text"]:focus, select:focus, textarea:focus {
   box-shadow: 0 0 0 2px rgba(74, 125, 189, 0.15);
 }
 
-input[type="range"] { width: 100%; }
 
 textarea { resize: vertical; font-family: ui-monospace, monospace; font-size: 13px; }
 /* 提示词较长，保留手写换行的同时自动折行，避免长行被横向截断 */

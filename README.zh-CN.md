@@ -20,34 +20,17 @@
 - **动态内容**：`MutationObserver` 只增量扫描新增节点，无限滚动的信息流页面也不卡
 - **设置实时生效**：保存设置后已开启翻译的页面立即切换样式、改用新模型/目标语言，无需重开
 - **稳健的失败处理**：单段失败指数退避重试；连续失败自动停止（保留已有译文，徽标显示红色 `!`），关闭翻译时立即中止进行中的请求
-- **快捷键**：`Alt+T` 一键开关（可在 `chrome://extensions/shortcuts` 修改）
+- **快捷键**：`Option+1`（Windows/Linux 为 `Alt+1`）一键开关（可在 `chrome://extensions/shortcuts` 修改）
 - **点击译文**：折叠/展开该段译文；失败段落可点击重试
 
 ## 安装步骤
 
 ### 1. 配置 Ollama
 
-插件从扩展进程发起请求，请求源是 `chrome-extension://<id>`，需要让 Ollama 放行：
+启动 Ollama 即可，无需设置 `OLLAMA_ORIGINS`。
 
-**macOS（launchd 方式启动的 Ollama.app）：**
-```bash
-launchctl setenv OLLAMA_ORIGINS "chrome-extension://*"
-```
-然后退出并重新打开 Ollama.app。
-
-**macOS/Linux（命令行启动）：**
-```bash
-OLLAMA_ORIGINS="chrome-extension://*" ollama serve
-```
-
-**永久生效（zsh）：**
-```bash
-echo 'export OLLAMA_ORIGINS="chrome-extension://*"' >> ~/.zshrc
-```
-
-**Windows：** 在"系统环境变量"中新建 `OLLAMA_ORIGINS`，值为 `chrome-extension://*`，然后重启 Ollama。
-
-> 不设置该变量时，Ollama 会以 403 拒绝来自扩展的请求。
+> 插件会去掉自己发往 Ollama 的请求里的 `Origin` 头（`declarativeNetRequest`，仅作用于本扩展的请求），因此不会再因来源检查被 403 拒绝。
+> 如果以前为本插件设置过 `OLLAMA_ORIGINS="*"`，且没有其他程序需要，建议删除：它会让任意网页都能调用本机 Ollama。
 
 ### 2. 安装模型
 
@@ -86,7 +69,7 @@ ollama pull qwen3:4b-instruct-2507        # 低配机器
 
 ## 使用
 
-- 打开任意外文网页 → 点击插件图标 → 打开「翻译本页」开关（或按 `Alt+T`）
+- 打开任意外文网页 → 点击插件图标 → 打开「翻译本页」开关（或按 `Option+1` / `Alt+1`）
 - 页面从正文开始逐段出现译文；向下滚动会继续翻译
 - 点击某段译文可隐藏/显示它
 - 翻译失败的段落会出现「译失败·重试」按钮
@@ -96,12 +79,11 @@ ollama pull qwen3:4b-instruct-2507        # 低配机器
 | 现象 | 排查 |
 |------|------|
 | popup 提示无法连接 Ollama | `ollama serve` 是否在运行？`curl http://localhost:11434/api/tags` 是否有响应？ |
-| 连接成功但翻译一直失败 | 大概率是 `OLLAMA_ORIGINS` 未生效，按上文重新设置并**重启 Ollama** |
+| 提示 HTTP 403 | 在 `chrome://extensions` 重新加载插件（需 1.3.0 及以上）；若 Ollama 前有反向代理，检查其访问控制 |
 | 图标出现红色 `!`、翻译自动停止 | 连续失败触发了保护。点开 popup 看原因；修复后点页面上的「译失败·重试」或重新打开开关 |
 | 开启后什么都没翻 | popup 会显示「已翻译 0 段」及原因提示；页面 F12 控制台有 `[Ollama翻译]` 跳过统计（如“已是目标语言”） |
 | 首次翻译超时 | 冷启动需把模型载入内存，单段超时为 60s；插件会请求 Ollama 将模型保留 30 分钟，之后就快了 |
 | 翻译很慢 | 换小模型或 MoE 模型（如 `qwen3:30b-a3b-instruct-2507`）；确认设置页「允许模型思考」为关闭；插件并发限制为 2，可设置 `OLLAMA_NUM_PARALLEL=2` 让 Ollama 真正并行处理 |
-| 升级后温度仍是 0.3 | 1.2.0 起默认温度为 0.1，但已保存过的设置不会被覆盖；可在设置页手动调到 0.1 |
 | 译文里混进了推理过程 | 插件已自动过滤 `<think>` 内容；若仍出现，请升级 Ollama 到 0.9+ 以支持 `think` 参数 |
 | 某网站不想翻译 | 设置页把域名加入黑名单；或启用白名单模式 |
 | 想固定术语译法 / 换文体 | 设置页「翻译提示词」里直接改 system prompt，改坏了点「恢复默认提示词」 |
@@ -122,12 +104,19 @@ ollama pull qwen3:4b-instruct-2507        # 低配机器
 │   ├── inject.js          # 译文注入、loading、失败重试标记
 │   └── styles.css         # .ollama-trans-* 高特异性样式
 ├── popup/                 # 工具栏弹窗：开关、模型、队列数、健康检查
-├── options/               # 设置页：地址/模型/语言/温度/样式/黑白名单
+├── options/               # 设置页：地址/模型/语言/样式/黑白名单
 ├── _locales/              # 扩展名称/描述的中英文本地化
 └── icons/
 ```
 
 ## 更新记录
+
+### 1.3.0
+
+- 修复：Ollama 启动时没有拿到 `OLLAMA_ORIGINS`（macOS 登录自启时常见）导致翻译报 HTTP 403；插件不再依赖该变量
+- 修复：支持本机 Ollama 使用 11434 以外的端口
+- 调整：移除温度选项，请求固定使用温度 0
+- 调整：默认快捷键改为 `Option+1`（Windows/Linux 为 `Alt+1`），popup 显示实际绑定的快捷键
 
 ### 1.2.0
 

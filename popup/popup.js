@@ -79,14 +79,21 @@
 
     // 探活
     const ping = await chrome.runtime.sendMessage({ type: 'PING_OLLAMA' });
-    if (!ping.ok) {
+    if (ping.status === 403) {
+      showStatus(
+        'error',
+        '<b>Ollama 拒绝了请求</b>（HTTP 403）<br>' +
+          '服务已在运行，但不接受本扩展的来源。请检查：<br>' +
+          '1. 在 <code>chrome://extensions</code> 重新加载本扩展<br>' +
+          '2. 若服务前有反向代理，检查其访问控制'
+      );
+    } else if (!ping.ok) {
       showStatus(
         'error',
         '<b>无法连接 Ollama</b>（' + esc(ping.error || '未知错误') + '）<br>' +
           '请检查：<br>' +
           '1. Ollama 服务是否已启动（<code>ollama serve</code>）<br>' +
-          '2. 是否已设置 <code>OLLAMA_ORIGINS="chrome-extension://*"</code> 并重启<br>' +
-          '3. 设置页中的服务地址是否正确'
+          '2. 设置页中的服务地址是否正确'
       );
     } else if (!settings.model) {
       showStatus('error', '尚未选择模型，请先到<b>设置</b>页选择一个已安装的模型。');
@@ -122,6 +129,12 @@
     }
     // 稍等 content script 生效后刷新队列数
     setTimeout(refresh, 300);
+  });
+
+  // 显示实际绑定的快捷键（用户可能改过，或因冲突未能绑定）
+  chrome.commands.getAll().then((cmds) => {
+    const cmd = cmds.find((c) => c.name === 'toggle-translation');
+    $('shortcut').textContent = (cmd && cmd.shortcut) || '未设置';
   });
 
   $('openOptions').addEventListener('click', (e) => {

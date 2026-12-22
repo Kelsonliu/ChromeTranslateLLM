@@ -298,13 +298,13 @@
         '\n  元素:', el
       );
 
-      // 熔断：连续失败过多说明是全局问题（服务挂了/OLLAMA_ORIGINS 未配置），
+      // 熔断：连续失败过多说明是全局问题（服务挂了/请求被拒绝），
       // 继续排队只会刷一屏失败标记，直接停止整页翻译
       state.consecutiveFailures++;
       if (state.consecutiveFailures >= FAILURE_CIRCUIT_LIMIT) {
         console.error(
           `[Ollama翻译] 连续失败 ${state.consecutiveFailures} 次，已停止本页翻译。` +
-          '常见原因：1) Ollama 未启动 2) OLLAMA_ORIGINS 未设置为 chrome-extension://* 3) 模型名无效。' +
+          '常见原因：1) Ollama 未启动 2) 请求被拒绝（403） 3) 模型名无效。' +
           '最后错误：' + errMsg
         );
         const message = `连续失败 ${state.consecutiveFailures} 次已自动停止（最后错误：${errMsg}）`;

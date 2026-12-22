@@ -1,6 +1,14 @@
 # 变更日志（CHANGELOG）
 
-## [未发布] — 2026-12-10 改名
+## [1.3.0] — 2026-12-22
+
+- **修复 HTTP 403**：Ollama 开机自启时可能拿不到 `OLLAMA_ORIGINS`，于是拒绝带 `Origin: chrome-extension://…` 的 POST 请求，需手动重启 Ollama 才恢复。扩展的 GET 请求不带 `Origin`，所以「测试连接」正常、翻译却失败。现在用 `declarativeNetRequest` 去掉本扩展请求的 `Origin` 头，不再依赖该变量（新增权限 `declarativeNetRequestWithHostAccess`）。
+- **自定义端口**：`host_permissions` 由仅 11434 放宽到本机所有端口，否则换端口后上述规则不生效，仍会 403。
+- **403 提示**：popup、设置页和页面日志中的排查建议同步更新。
+- **移除温度选项**：请求固定使用 `temperature: 0`。实测 0 与 1.0 耗时基本相同，调高只会让措辞更随机。已保存的温度值会被忽略。
+- **默认快捷键**：由 `Alt+T` 改为 `Option+1`（Windows/Linux 为 `Alt+1`）；popup 显示实际绑定的快捷键。
+
+## 2026-12-10 改名（随 1.3.0 发布）
 
 - 中文名统一为「Ollama 沉浸式翻译」，英文名定为「Ollama Web Translator」（短名 Ollama 翻译 / Ollama Translator）。
 - 新增 `_locales/en`、`_locales/zh_CN`，`manifest.json` 的 name / short_name / description / 工具栏标题 / 快捷键说明改为 `__MSG_*__`，`default_locale` 为 `en`：中文 Chrome 显示中文名，其他语言显示英文名。描述均 ≤132 字符，满足 Chrome 应用商店限制。
